@@ -152,9 +152,8 @@ export default function RootLayout({
           data-key="+esYWEOKYUZz/T2uUK8aDg"
         />
         {/* Google AdSense */}
-        <Script
-          id="google-adsense"
-          strategy="beforeInteractive"
+        <script
+          async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4368605380975029"
           crossOrigin="anonymous"
         />
