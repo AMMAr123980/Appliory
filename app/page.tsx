@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -23,27 +24,34 @@ import { faqs } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { StructuredData } from "@/components/appliory/structured-data";
 
-export const metadata = pageMetadata(
-  "Free Online Tools for Job, Scholarship & Application Documents",
-  "Compress photos to 20KB or 50KB, make passport photos, check file sizes, count PDF pages and convert PDF tables to Excel. Free, private, no uploads required.",
-  "/",
-  [
-    "private document tools for applications",
-    "check file size online",
-    "compress photo to 20kb",
-    "compress photo to 50kb",
-    "image compressor to kb",
-    "image resizer to pixels",
-    "passport photo maker",
-    "pdf to excel converter",
-    "pdf page counter",
-    "scholarship document checklist",
-    "ppsc photo compressor",
-    "fpsc document resize",
-    "free online tools",
-    "appliory",
-  ],
-);
+export const metadata: Metadata = {
+  ...pageMetadata(
+    "Appliory — Free Online Tools for Job & Application Documents",
+    "Appliory provides free, private online tools to prepare application documents: compress photos to 20KB or 50KB, passport photos, check file sizes, and convert PDF tables to Excel. No uploads required.",
+    "/",
+    [
+      "appliory",
+      "appliory.tech",
+      "appliory online tools",
+      "private document tools for applications",
+      "check file size online",
+      "compress photo to 20kb",
+      "compress photo to 50kb",
+      "image compressor to kb",
+      "image resizer to pixels",
+      "passport photo maker",
+      "pdf to excel converter",
+      "pdf page counter",
+      "scholarship document checklist",
+      "ppsc photo compressor",
+      "fpsc document resize",
+      "free online tools",
+    ],
+  ),
+  title: {
+    absolute: "Appliory — Free Online Tools for Job, Scholarship & Application Documents",
+  },
+};
 
 export default function Home() {
   const ppscTool = tools.find((t) => t.slug === "compress-image-to-20kb")!;
@@ -77,7 +85,7 @@ export default function Home() {
       <section className="home-hero wrap">
         <div className="hero-copy">
           <span className="eyebrow">
-            <span className="live-dot" /> PRIVATE IN-BROWSER SUITE · ZERO CLOUD UPLOADS
+            <span className="live-dot" /> APPLIORY · PRIVATE IN-BROWSER APPLICATION SUITE
           </span>
           <h1>
             Free Online Tools for Job,

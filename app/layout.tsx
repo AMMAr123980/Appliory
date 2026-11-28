@@ -178,6 +178,8 @@ export default function RootLayout({
                 sameAs: [
                   "https://www.appliory.tech",
                   "https://appliory.tech",
+                  "https://launchkiwi.com/p/appliory",
+                  "https://github.com/AMMAr123980/Appliory",
                 ],
                 founder: {
                   "@type": "Person",
