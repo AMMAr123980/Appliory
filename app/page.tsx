@@ -24,8 +24,8 @@ import { pageMetadata } from "@/lib/seo";
 import { StructuredData } from "@/components/appliory/structured-data";
 
 export const metadata = pageMetadata(
-  "Free Document & Image Tools for Applications",
-  "Prepare application files with free browser-based tools. Compress images, resize photos, check documents, count PDF pages and convert tables to Excel — without file uploads.",
+  "Free Online Tools for Job, Scholarship & Application Documents",
+  "Compress photos to 20KB or 50KB, make passport photos, check file sizes, count PDF pages and convert PDF tables to Excel. Free, private, no uploads required.",
   "/",
   [
     "private document tools for applications",
@@ -80,12 +80,12 @@ export default function Home() {
             <span className="live-dot" /> PRIVATE IN-BROWSER SUITE · ZERO CLOUD UPLOADS
           </span>
           <h1>
-            Free Tools to Check, Resize
+            Free Online Tools for Job,
             <br />
-            <span>&amp; Prepare Application Documents</span>
+            <span>Scholarship & Application Documents</span>
           </h1>
           <p>
-            Appliory provides free, private online tools to prepare application documents and images: compress photos, resize for passports, check file sizes, count PDF pages, and convert tables to Excel. No login required — all processing runs directly inside your browser.
+            Compress photos to 20KB or 50KB, make passport photos, resize images to exact pixels, check file sizes, count PDF pages and convert PDF tables to Excel. No login required — all processing runs directly inside your browser.
           </p>
           <p style={{ marginTop: "0.5rem", fontSize: "0.95rem", color: "var(--muted)" }}>
             File-size and photo requirements vary by institution, country and portal. Choose a compression target or checklist based on your latest official instructions.
@@ -165,7 +165,8 @@ export default function Home() {
               <small>Extract tables from text-based PDFs to .xlsx or CSV privately in your browser</small>
             </span>
             <ArrowUpRight size={20} />
-          </Link>
+          </Link>
+
           <div className="task-panel-note">
             <ShieldCheck size={17} /> 100% On-device processing. No files sent to external servers.
           </div>

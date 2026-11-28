@@ -2,10 +2,10 @@ export const tools = [
   {
     slug: "pdf-page-counter",
     name: "PDF page counter & summary",
-    h1: "PDF Page Counter Online – Count & Check Pages Instantly",
-    metaTitle: "PDF Page Counter & Summary – Free Online | Appliory",
+    h1: "PDF Page Counter Online – Count Pages Free",
+    metaTitle: "PDF Page Counter Online – Count Pages Free | Appliory",
     metaDescription:
-      "Count pages across single or multiple PDF files instantly. Verify submission page limits and extract document summaries locally in your browser with zero uploads.",
+      "Count pages in one or multiple PDFs, check page limits and generate a document summary. Free, private, no upload required. Works in your browser.",
     keywords: [
       "count pdf pages online",
       "pdf page counter",
@@ -76,10 +76,10 @@ You can also count pages across multiple PDF files at once. Select your applicat
   {
     slug: "file-size-checker",
     name: "File size checker",
-    h1: "Check File Size Online in KB & MB (Instant Validator)",
-    metaTitle: "File Size Checker – Check KB, MB & Bytes | Appliory",
+    h1: "Check File Size Online in KB, MB & Bytes – Free",
+    metaTitle: "File Size Checker Online – Check KB, MB & Bytes Free | Appliory",
     metaDescription:
-      "Check the exact file size of images, PDFs and documents in bytes, KB and MB. Compare files against your custom upload limit privately in your browser. Free, no login.",
+      "Check the exact size of any image, PDF or document in bytes, KB and MB. Compare against your portal's upload limit privately — no login, no uploads.",
     keywords: [
       "file size check",
       "how to check the size of a file",
@@ -166,10 +166,10 @@ Supported formats include images (JPG, PNG, WebP), PDF documents, Word documents
   {
     slug: "image-resizer",
     name: "Image resizer",
-    h1: "Image Resizer Online – Resize to Exact Pixels (Passport, ID & Custom)",
-    metaTitle: "Image Resizer – Custom Pixels & Photo Sizes | Appliory",
+    h1: "Image Resizer Online – Resize Photos to Exact Pixels",
+    metaTitle: "Image Resizer Online – Resize to Exact Pixels Free | Appliory",
     metaDescription:
-      "Resize JPG, PNG, and WebP images to exact pixel dimensions (600x600 passport, 35x45mm, custom px). Lock aspect ratio and download privately with zero uploads.",
+      "Resize JPG, PNG and WebP photos to exact pixel dimensions: 600×600, 35×45mm, 240×320, 2×2 inch and custom sizes. Free, private, no uploads.",
     keywords: [
       "resize image to passport size",
       "resize photo online",
@@ -240,10 +240,10 @@ Understanding the difference between Image Resizer and Image Compressor: The Res
   {
     slug: "image-compressor",
     name: "Image compressor",
-    h1: "Image Compressor Online to KB (20KB, 50KB, 100KB, Custom)",
-    metaTitle: "Free Image Compressor to KB – JPG, PNG, WebP | Appliory",
+    h1: "Free Image Compressor Online – Compress JPG, PNG & WebP to KB",
+    metaTitle: "Free Image Compressor Online – JPG, PNG & WebP to KB | Appliory",
     metaDescription:
-      "Compress JPG, PNG, and WebP images to custom sizes in KB online for free. Fast in-browser image compressor with live preview and zero server document uploads.",
+      "Compress JPG, PNG and WebP images to 20KB, 50KB, 100KB, 200KB or a custom size. Live quality preview, 100% private in-browser processing, no uploads.",
     keywords: [
       "compress image to 100kb",
       "compress image to 50kb",
@@ -391,10 +391,10 @@ No files are uploaded. All SHA-256 hashing runs locally inside your browser usin
   {
     slug: "compress-image-to-20kb",
     name: "Compress image to 20KB",
-    h1: "Compress Image to 20KB Online – Free Photo Resizer for Job Portals",
-    metaTitle: "Compress Image to 20KB Online for Job Forms | Appliory",
+    h1: "Compress Image to 20KB Online Free – JPG Compressor",
+    metaTitle: "Compress Image to 20KB Online Free – JPG, PNG | Appliory",
     metaDescription:
-      "Compress photos, signatures, and application images under 20KB or 25KB online for free. Dedicated compression presets for PPSC, FPSC, NTS, and recruitment portals.",
+      "Reduce JPG photos, PNG and signatures to under 20KB or 25KB free. Presets for PPSC (25KB), FPSC (30KB) and government job portals. 100% private, no uploads.",
     keywords: [
       "compress image to 20kb",
       "compress photo to 20kb online",
@@ -482,10 +482,10 @@ Always check your specific advertisement instructions before uploading. Use this
   {
     slug: "compress-image-to-50kb",
     name: "Compress image to 50KB",
-    h1: "Compress Image to 50KB Online Free for Admissions & Visas",
-    metaTitle: "Compress Image to 50KB Online – Free | Appliory",
+    h1: "Compress Image to 50KB Online Free – JPG, PNG Converter",
+    metaTitle: "Compress Image to 50KB Online Free – JPG Converter | Appliory",
     metaDescription:
-      "Compress JPG, PNG, and WebP images to 50KB online for free. Ideal for university admissions, specific scholarship forms, and portals enforcing a 50KB limit. 100% private.",
+      "Compress JPG, PNG or WebP photos toward 50KB for university admissions, scholarships and visa forms. Preview quality before download. Free, private, no uploads.",
     keywords: [
       "compress image to 50kb",
       "compress photo to 50kb online",
@@ -522,6 +522,14 @@ Always check your specific advertisement instructions before uploading. Use this
       "compress photo for university admission online",
       "reduce png size to 50kb",
       "photo size under 50kb converter free",
+      "jpg 50 kb converter",
+      "50kb photo compressor",
+      "photo compressor under 50kb",
+      "compress photo to 50kb",
+      "50kb image compressor",
+      "photo under 50kb",
+      "convert image to jpg 50 kb",
+      "compress image to 50kb online free",
     ],
     category: "IMAGES",
     intro: `Appliory's Compress Image to 50KB tool reduces photo and document scans to under 50KB online for free. Many university admission systems, state recruitment portals, and specific scholarship application forms impose an explicit 50KB maximum upload limit for applicant portraits or certificate attachments.
@@ -558,10 +566,10 @@ Keep in mind that portal requirements vary: while several admission and scholars
   {
     slug: "passport-photo-maker",
     name: "Passport photo maker & resizer",
-    h1: "Passport Size Photo Maker Online Free (2x2 Inch & 35x45mm)",
-    metaTitle: "Passport Photo Maker – Visa & ID Sizes | Appliory",
+    h1: "Free Passport Photo Maker – 2×2 Inch, 35×45mm & Visa Sizes",
+    metaTitle: "Free Passport Photo Maker – 2×2, 35×45mm & Visa Sizes | Appliory",
     metaDescription:
-      "Create official 2x2 inch (600x600 px) and 35x45 mm passport and visa photos online for free. Maintain exact aspect ratio and download privately with zero uploads.",
+      "Create passport and visa photos in correct pixel dimensions: US 2×2, UK 35×45mm, NADRA Pak-Identity, Schengen. Free, private, no uploads required.",
     keywords: [
       "passport size photo maker online free",
       "passport photo resizer",
@@ -616,6 +624,16 @@ Keep in mind that portal requirements vary: while several admission and scholars
       "change photo to passport size",
       "2x2 passport photo online free",
       "make photo 2x2 for passport",
+      "nadra passport photo size",
+      "passport photo size online",
+      "passport photo resize online",
+      "visa photo maker",
+      "make a passport photo online",
+      "online make passport size photo",
+      "free passport size photo maker",
+      "35x45 passport photo",
+      "2x2 passport photo online free",
+      "passport size photo compressor",
     ],
     category: "IMAGES",
     intro: `Appliory's Passport Size Photo Maker formats digital application and passport photos to exact specifications online — including US DS-160, US Diversity Visa, UK Digital Passport, UK Visa, Pakistan Pak-Identity, and European 35×45mm physical prints.
@@ -664,10 +682,10 @@ This tool formats pixel dimensions and aspect ratios. It does not promise biomet
   {
     slug: "pdf-to-excel",
     name: "PDF to Excel converter",
-    h1: "PDF to Excel Converter Online (Extract Tables Free & Privately)",
-    metaTitle: "PDF to Excel Converter Online – Free & Private | Appliory",
+    h1: "PDF to Excel Converter Online – Convert Tables to XLSX Free",
+    metaTitle: "PDF to Excel Converter Online – Convert Tables Free | Appliory",
     metaDescription:
-      "Convert PDF tables into editable Excel (.xlsx) and CSV spreadsheets locally in your browser. Clean payroll reports, fill down IDs, and export with 100% privacy.",
+      "Convert PDF tables to Excel XLSX or CSV online free. Extract payroll, bank statement and data tables privately in your browser. No upload, no email required.",
     keywords: [
       "pdf to excel converter",
       "convert pdf to xlsx free",
@@ -697,6 +715,14 @@ This tool formats pixel dimensions and aspect ratios. It does not promise biomet
       "convert pdf to csv free",
       "payroll report to excel online",
       "pdf data extraction to excel free",
+      "convert pdf table to excel",
+      "pdf table to excel",
+      "export pdf table to excel",
+      "pdf to xlsx",
+      "convert pdf tables to excel",
+      "how to convert pdf table to excel",
+      "bank statement pdf to excel",
+      "payroll pdf to excel",
     ],
     category: "PDF",
     intro: `Appliory's PDF to Excel Converter extracts tables from any text-based PDF and converts them into a clean, editable Excel (.xlsx) or CSV spreadsheet — directly in your browser, with no file uploads and no email required. This is the fastest free way to convert PDF to Excel online without losing table structure or formatting.
