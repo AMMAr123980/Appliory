@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://analytics.ahrefs.com https://pagead2.googlesyndication.com https://adservice.google.com https://tpc.googlesyndication.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://www.googletagmanager.com https://analytics.ahrefs.com https://pagead2.googlesyndication.com https://adservice.google.com https://tpc.googlesyndication.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://www.googletagmanager.com https://*.google-analytics.com https://analytics.ahrefs.com https://pagead2.googlesyndication.com",
   "font-src 'self' data:",

@@ -262,9 +262,12 @@ export default function VideoCompressor() {
         lastErr = e;
       }
     }
-    throw lastErr instanceof Error
-      ? lastErr
-      : new Error("Could not load video compression engine.");
+    if (lastErr instanceof Error) throw lastErr;
+    throw new Error(
+      typeof lastErr === "string" && lastErr
+        ? lastErr
+        : "Could not load video compression engine.",
+    );
   }
 
   async function compressVideo() {
