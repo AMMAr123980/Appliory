@@ -113,7 +113,7 @@ export default async function Page({
         <div className="sample-meta">
           <div className="sample-step">
             <small>Accepted Input Format</small>
-            <b>{t.accepts ? t.accepts.replace(/,/g, ", ") : "Any file"} (Max 25 MB)</b>
+            <b>{t.accepts ? t.accepts.replace(/,/g, ", ") : "Any file"} ({t.slug === "video-compressor" ? "Max 200 MB" : "Max 25 MB"})</b>
           </div>
           <div className="sample-arrow">➔</div>
           <div className="sample-step">
@@ -125,7 +125,9 @@ export default async function Page({
                   ? "Calibrated Under-50KB Preset"
                   : t.slug === "image-compressor"
                     ? "File Size Checked in KB"
-                    : t.slug === "image-resizer"
+                    : t.slug === "video-compressor"
+                      ? "Compressed MP4 / WebM Video"
+                      : t.slug === "image-resizer"
                       ? "Dimensions Updated to Target Pixels"
                       : t.slug === "passport-photo-maker"
                         ? "Standard Dimensions (US, UK, Pak, 35×45mm)"
@@ -185,7 +187,9 @@ export default async function Page({
           <p>
             {t.slug === "pdf-to-excel"
               ? "All table extraction and spreadsheet conversions run 100% in your browser. Confidential documents never leave your machine."
-              : "Limit: 25 MB per file, 40 files and 200 MB per batch. Files are cleared when you leave or refresh. Download your results before leaving."}
+              : t.slug === "video-compressor"
+                ? "Limit: up to 200 MB per video. Processing runs locally inside your browser using MediaRecorder — no video files are uploaded to any server."
+                : "Limit: 25 MB per file, 40 files and 200 MB per batch. Files are cleared when you leave or refresh. Download your results before leaving."}
           </p>
         </div>
         <aside>

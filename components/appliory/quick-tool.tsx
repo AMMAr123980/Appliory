@@ -19,6 +19,7 @@ import { filePackError } from "@/lib/file-limits";
 import Link from "next/link";
 import PDFContentSummary from "./pdf-content-summary";
 import { PDFToExcelConverter } from "./pdf-to-excel/converter";
+import VideoCompressor from "./video-compressor";
 
 const human = (n: number) =>
   n < 1024 * 1024
@@ -28,6 +29,9 @@ const human = (n: number) =>
 export default function QuickTool({ slug }: { slug: ToolSlug }) {
   if (slug === "pdf-to-excel") {
     return <PDFToExcelConverter />;
+  }
+  if (slug === "video-compressor") {
+    return <VideoCompressor />;
   }
   const config = tools.find((t) => t.slug === slug)!;
   const isCompressor =

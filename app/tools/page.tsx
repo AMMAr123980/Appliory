@@ -188,6 +188,9 @@ export default function Page() {
               <Link href="/tools/file-size-checker" className="text-link">
                 Check File Size (KB &amp; MB) <ArrowUpRight size={13} />
               </Link>
+              <Link href="/tools/video-compressor" className="text-link">
+                Free Video Compressor (MP4/WebM) <ArrowUpRight size={13} />
+              </Link>
             </div>
           </div>
         </div>

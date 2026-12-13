@@ -63,6 +63,7 @@ export default function Home() {
   const pdfCounterTool = tools.find((t) => t.slug === "pdf-page-counter")!;
   const duplicateTool = tools.find((t) => t.slug === "duplicate-file-finder")!;
   const generalCompressor = tools.find((t) => t.slug === "image-compressor")!;
+  const videoTool = tools.find((t) => t.slug === "video-compressor")!;
 
   return (
     <main>
@@ -317,6 +318,13 @@ export default function Home() {
                 <h3>{duplicateTool.name}</h3>
                 <p>Detect exact duplicate files using SHA-256 byte hashing with 100% privacy.</p>
                 <span className="text-link">{duplicateTool.action} <ArrowUpRight size={17} /></span>
+              </Link>
+              <Link href={"/tools/" + videoTool.slug} className="quick-tool-card">
+                <span className="tool-icon files"><Files /></span>
+                <small>VIDEO</small>
+                <h3>{videoTool.name}</h3>
+                <p>Reduce MP4, WebM &amp; MOV video sizes in your browser with resolution and bitrate presets.</p>
+                <span className="text-link">{videoTool.action} <ArrowUpRight size={17} /></span>
               </Link>
             </div>
           </div>

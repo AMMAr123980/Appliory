@@ -761,5 +761,66 @@ Convert bank statement PDF to Excel free for financial analysis and reconciliati
       ],
     ],
   },
+  {
+    slug: "video-compressor",
+    name: "Video compressor",
+    h1: "Free Video Compressor Online – Reduce MP4 & WebM File Size",
+    metaTitle: "Free Video Compressor Online – Reduce Video Size | Appliory",
+    metaDescription:
+      "Compress MP4, WebM and MOV videos online for free in your browser. Reduce video file size for WhatsApp, Discord, email and web portals with zero server uploads.",
+    keywords: [
+      "video compressor",
+      "compress video online",
+      "compress video online free",
+      "reduce video file size",
+      "video size reducer",
+      "compress mp4 online",
+      "free video compressor",
+      "compress video for whatsapp",
+      "compress video for discord",
+      "compress video without losing quality",
+      "shrink video size",
+      "reduce mp4 size online",
+      "video compressor to mb",
+      "compress video no upload",
+      "browser video compressor",
+    ],
+    category: "FILES",
+    intro: `Appliory's Video Compressor reduces MP4, WebM, and MOV video file sizes directly inside your web browser — with zero uploads to any cloud server and no account or watermark. Choose a preset for WhatsApp, Discord, email attachments, or web portals, or customize your target resolution (360p, 480p, 720p, 1080p) and video bitrate.
+
+Video file size is determined primarily by bitrate (kilobits per second) and duration, rather than resolution alone. A 1-minute smartphone recording shot at 4K or 1080p high bitrate can easily exceed 80 MB to 150 MB, making it too large for email attachments (typically 25 MB), Discord free uploads, or messaging apps. Lowering the resolution to 720p or 480p and capping the video bitrate at 900–1800 kbps dramatically reduces file size while keeping speech, faces, and screen recordings clear.
+
+All encoding runs locally on your device using HTML5 Canvas and the browser MediaRecorder API. Because processing happens on your own hardware, compression runs at 1× playback speed and actual output size depends on video motion and your browser's supported codec (MP4 or WebM). Always preview the compressed video and check the final MB size before downloading.`,
+    description:
+      "Reduce MP4, WebM, and MOV video file sizes in your browser. Adjust resolution and bitrate presets with zero server uploads.",
+    answer:
+      "Select a video file (up to 200 MB), choose a compression preset (WhatsApp 480p, Balanced 720p, High Quality 1080p, or Custom bitrate), and click Compress Video Now. Your browser re-encodes the video locally and lets you preview and download the smaller file.",
+    action: "Compress video",
+    accepts: "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v",
+    steps: [
+      "Select an MP4, WebM, or MOV video file (up to 200 MB) from your device.",
+      "Pick a preset (WhatsApp 480p, Balanced 720p, High Quality 1080p) or set a custom resolution and bitrate.",
+      "Click Compress Video Now and keep the tab open while your browser encodes locally.",
+      "Compare the compressed file size, preview playback, and download your video.",
+    ],
+    questions: [
+      [
+        "Are my private videos uploaded to Appliory servers?",
+        "No. Appliory processes the video entirely inside your browser using HTML5 Video, Canvas, and MediaRecorder. Your video never leaves your device.",
+      ],
+      [
+        "Why does compression take as long as the video duration?",
+        "Because browser-based MediaRecorder encodes frames in real time (1× playback speed) to avoid requiring heavy server uploads or desktop software installation.",
+      ],
+      [
+        "What output format will I get (MP4 or WebM)?",
+        "Appliory automatically selects MP4 if your browser's MediaRecorder supports native MP4 encoding, or WebM (VP9/VP8 + Opus) on browsers that support WebM. Both formats play in modern browsers, Android, and messaging apps.",
+      ],
+      [
+        "Why might a video not shrink if it is already heavily compressed?",
+        "If your source video already has a lower bitrate than your selected target bitrate, re-encoding at a higher bitrate can produce a larger file. Always compare the original and compressed sizes and lower the bitrate slider if needed.",
+      ],
+    ],
+  },
 ] as const;
 export type ToolSlug = (typeof tools)[number]["slug"];

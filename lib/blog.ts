@@ -1004,4 +1004,65 @@ export const blogPosts: BlogPost[] = [
     },
   },
 
+  {
+    slug: "how-to-compress-video-online-free",
+    title: "How to Compress Video Online Free Without Uploading to Any Server",
+    metaTitle: "How to Compress Video Online Free (MP4 & WebM Guide) | Appliory",
+    metaDescription:
+      "Learn how to reduce MP4, WebM, and MOV video file sizes in your browser for WhatsApp, Discord, email attachments, and web portals without uploading private videos.",
+    category: "Video Tools",
+    tag: "MP4 · WebM · Bitrate",
+    date: "2026-12-13",
+    readTime: "6 min read",
+    intro:
+      "Modern smartphones record 1080p and 4K video at very high bitrates, meaning even a short 30-second clip can exceed 50 MB or 100 MB and fail email, Discord, WhatsApp, or scholarship video-introduction upload limits. This guide explains how bitrate and resolution affect video size and how to compress videos privately inside your browser.",
+    keywords: [
+      "video compressor",
+      "compress video online",
+      "compress video online free",
+      "reduce video file size",
+      "compress mp4 online",
+      "compress video for whatsapp",
+      "compress video for discord",
+      "shrink video size",
+      "video size reducer",
+    ],
+    sections: [
+      {
+        heading: "What Actually Controls Video File Size?",
+        body: "Many people assume video resolution (like 1080p vs 720p) is the only factor in file size, but video bitrate (measured in kbps or Mbps) and duration determine the final megabytes: File Size (MB) = ((Video Bitrate + Audio Bitrate) × Duration in Seconds) / 8,000. A 60-second video recorded at 15,000 kbps weighs roughly 112 MB. Re-encoding that same 60-second clip at 1,500 kbps reduces it to about 12 MB — almost 90% smaller.",
+      },
+      {
+        heading: "Choosing the Right Preset for Your Platform",
+        body: "For WhatsApp, Telegram, or strict application portals (such as 10–25 MB video introduction limits), choose 480p at ~900 kbps: faces and speech remain clear while file size drops sharply. For email attachments or Discord sharing where sharper screen text or slides matter, choose Balanced 720p at ~1,800 kbps. For high-detail clips where you only want to trim excess camera bitrate, use 1080p at ~3,200 kbps.",
+      },
+      {
+        heading: "How to Compress a Video Locally in Your Browser",
+        body: "Open Appliory's free Video Compressor at appliory.tech/tools/video-compressor and drop your MP4, WebM, or MOV file (up to 200 MB). Review your original dimensions and duration, pick a preset or adjust the bitrate slider, and click Compress Video Now. Your browser uses HTML5 Canvas and the MediaRecorder API to re-encode frames locally on your device — zero bytes of your video are uploaded to any server.",
+      },
+      {
+        heading: "Important Browser & Codec Notes",
+        body: "Because local browser encoding runs via MediaRecorder without a remote server cluster, encoding happens at 1× playback speed (a 30-second video takes roughly 30 seconds to compress). Depending on your browser, the output will be saved as MP4 or WebM (VP8/VP9 + Opus), both of which play smoothly across modern browsers, Android phones, and web portals. Always preview the compressed clip and check the final MB size before submitting.",
+      },
+    ],
+    faqs: [
+      [
+        "How do I compress a video without losing too much quality?",
+        "Lower the resolution from 4K/1080p to 720p and choose a moderate bitrate (1,500–2,000 kbps) instead of pushing the bitrate too low. Scaling down resolution avoids blocky compression artifacts.",
+      ],
+      [
+        "Can I compress a video for email (under 25 MB) or Discord?",
+        "Yes. Use the estimated size indicator inside Appliory's Video Compressor before clicking Compress — if your clip is 60 seconds long, setting the bitrate around 1,800 kbps keeps the output near 14 MB, comfortably under the 25 MB email limit.",
+      ],
+      [
+        "Are my personal videos uploaded to Appliory's servers?",
+        "No. All decoding, canvas scaling, and re-encoding take place locally inside your browser memory.",
+      ],
+    ],
+    relatedTool: {
+      label: "Open Free Video Compressor (No Upload)",
+      href: "/tools/video-compressor",
+    },
+  },
+
 ];

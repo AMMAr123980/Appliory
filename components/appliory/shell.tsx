@@ -134,6 +134,7 @@ export function Footer() {
           <Link href="/tools/compress-image-to-20kb">Compress Image to 20KB</Link>
           <Link href="/tools/compress-image-to-50kb">Compress Image to 50KB</Link>
           <Link href="/tools/image-compressor">Image Compressor</Link>
+          <Link href="/tools/video-compressor">Video Compressor</Link>
           <Link href="/tools/image-resizer">Image Resizer</Link>
           <Link href="/tools/passport-photo-maker">Passport Photo Maker</Link>
         </div>
