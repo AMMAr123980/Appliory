@@ -11,6 +11,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/dashboard", "/api/", "/login", "/signup", "/auth/"],
       },
+      {
+        userAgent: "Mediapartners-Google",
+        allow: "/",
+      },
       // OAI-SearchBot: ChatGPT Search discovery crawler (separate from GPTBot training crawler)
       {
         userAgent: "OAI-SearchBot",
