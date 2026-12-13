@@ -254,7 +254,7 @@ export default function VideoCompressor() {
     for (const baseURL of cdns) {
       try {
         await ffmpeg.load({
-          coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+          coreURL: `${window.location.origin}/vendor/ffmpeg/ffmpeg-core.js`,
           wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
         });
         return ffmpeg;
