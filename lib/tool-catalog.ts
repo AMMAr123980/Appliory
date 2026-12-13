@@ -786,31 +786,31 @@ Convert bank statement PDF to Excel free for financial analysis and reconciliati
       "browser video compressor",
     ],
     category: "FILES",
-    intro: `Appliory's Video Compressor reduces MP4, WebM, and MOV video file sizes directly inside your web browser — with zero uploads to any cloud server and no account or watermark. Choose a preset for WhatsApp, Discord, email attachments, or web portals, or customize your target resolution (360p, 480p, 720p, 1080p) and video bitrate.
+    intro: `Appliory's Video Compressor reduces MP4, MOV (including iPhone H.265/HEVC), MKV, AVI, and WebM video file sizes directly inside your web browser — with zero uploads to any cloud server and no account or watermark. Choose a compression level (Light, Balanced 720p, or Maximum 480p) or enter an exact target file size in MB, up to 1 GB per video.
 
-Video file size is determined primarily by bitrate (kilobits per second) and duration, rather than resolution alone. A 1-minute smartphone recording shot at 4K or 1080p high bitrate can easily exceed 80 MB to 150 MB, making it too large for email attachments (typically 25 MB), Discord free uploads, or messaging apps. Lowering the resolution to 720p or 480p and capping the video bitrate at 900–1800 kbps dramatically reduces file size while keeping speech, faces, and screen recordings clear.
+Video file size is determined primarily by bitrate (kilobits per second) and duration, rather than resolution alone. A short smartphone recording shot at 4K or 1080p high bitrate can easily exceed 80 MB to 300 MB, making it too large for email attachments (typically 25 MB), Discord uploads, WhatsApp, or web portals. Lowering the resolution to 720p or 480p or targeting a specific MB size dramatically shrinks file size while keeping speech, faces, and screen recordings clear.
 
-All encoding runs locally on your device using HTML5 Canvas and the browser MediaRecorder API. Because processing happens on your own hardware, compression runs at 1× playback speed and actual output size depends on video motion and your browser's supported codec (MP4 or WebM). Always preview the compressed video and check the final MB size before downloading.`,
+All encoding runs locally on your device using FFmpeg WebAssembly, outputting a universal H.264 MP4 file that plays across Windows, Mac, Android, iPhone, and web portals. Because processing happens in your own browser memory, very large files (500 MB–1 GB) depend on your device's available RAM. Always preview the compressed video and check the final MB size before downloading.`,
     description:
-      "Reduce MP4, WebM, and MOV video file sizes in your browser. Adjust resolution and bitrate presets with zero server uploads.",
+      "Reduce MP4, MOV, MKV, AVI, and WebM video file sizes up to 1 GB in your browser. Choose a compression level or target MB with zero server uploads.",
     answer:
-      "Select a video file (up to 200 MB), choose a compression preset (WhatsApp 480p, Balanced 720p, High Quality 1080p, or Custom bitrate), and click Compress Video Now. Your browser re-encodes the video locally and lets you preview and download the smaller file.",
+      "Select a video file (up to 1 GB), choose a compression level (Light, Balanced 720p, Maximum 480p) or enter a target size in MB, and click Compress Video Now. Your browser re-encodes the video locally into a universal H.264 MP4 file.",
     action: "Compress video",
     accepts: "video/*,.mp4,.mov,.mkv,.avi,.webm,.m4v,.flv,.wmv,.3gp",
     steps: [
-      "Select an MP4, WebM, or MOV video file (up to 200 MB) from your device.",
-      "Pick a preset (WhatsApp 480p, Balanced 720p, High Quality 1080p) or set a custom resolution and bitrate.",
-      "Click Compress Video Now and keep the tab open while your browser encodes locally.",
-      "Compare the compressed file size, preview playback, and download your video.",
+      "Select an MP4, MOV, MKV, AVI, or WebM video file (up to 1 GB) from your device.",
+      "Choose Compression Level (%) or Target File Size (MB) and pick your output resolution.",
+      "Click Compress Video Now and keep the tab open while FFmpeg WebAssembly encodes locally.",
+      "Compare the compressed file size, preview playback, and download your H.264 MP4.",
     ],
     questions: [
       [
         "Are my private videos uploaded to Appliory servers?",
-        "No. Appliory processes the video entirely inside your browser using HTML5 Video, Canvas, and MediaRecorder. Your video never leaves your device.",
+        "No. Appliory processes the video entirely inside your browser using FFmpeg WebAssembly. Your video never leaves your device.",
       ],
       [
-        "Why does compression take as long as the video duration?",
-        "Because browser-based MediaRecorder encodes frames in real time (1× playback speed) to avoid requiring heavy server uploads or desktop software installation.",
+        "What is the maximum video file size?",
+        "You can select videos up to 1 GB (1024 MB) per file. Because compression runs locally inside browser memory, very large files work best on desktop browsers with sufficient RAM.",
       ],
       [
         "What output format will I get (MP4 or WebM)?",

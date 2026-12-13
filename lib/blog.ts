@@ -1038,7 +1038,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "How to Compress a Video Locally in Your Browser",
-        body: "Open Appliory's free Video Compressor at appliory.tech/tools/video-compressor and drop your MP4, WebM, or MOV file (up to 200 MB). Review your original dimensions and duration, pick a preset or adjust the bitrate slider, and click Compress Video Now. Your browser uses HTML5 Canvas and the MediaRecorder API to re-encode frames locally on your device — zero bytes of your video are uploaded to any server.",
+        body: "Open Appliory's free Video Compressor at appliory.tech/tools/video-compressor and drop your MP4, MOV, MKV, AVI, or WebM file (up to 1 GB). Review your original size, pick a compression level or enter a target file size in MB, and click Compress Video Now. Your browser uses FFmpeg WebAssembly to re-encode locally on your device into a universal H.264 MP4 — zero bytes of your video are uploaded to any server.",
       },
       {
         heading: "Important Browser & Codec Notes",

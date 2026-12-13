@@ -64,7 +64,7 @@ function loadFFmpegScript(): Promise<void> {
   });
 }
 
-const MAX_VIDEO_MB = 200;
+const MAX_VIDEO_MB = 1024;
 
 const human = (n: number) =>
   n < 1024 * 1024
@@ -198,7 +198,7 @@ export default function VideoCompressor() {
       return;
     }
     if (f.size > MAX_VIDEO_MB * 1024 * 1024) {
-      setError(`This browser tool supports videos up to ${MAX_VIDEO_MB} MB per file.`);
+      setError("This tool supports videos up to 1 GB (1024 MB) per file.");
       return;
     }
 
@@ -425,7 +425,7 @@ export default function VideoCompressor() {
           <UploadCloud size={32} />
           <strong>Select or drop any video file to compress</strong>
           <span>
-            Supports MP4, MOV (iPhone HEVC), MKV, AVI, WebM up to {MAX_VIDEO_MB} MB · 100% private, zero uploads
+            Supports MP4, MOV (iPhone HEVC), MKV, AVI, WebM up to 1 GB · 100% private, zero uploads
           </span>
         </div>
       ) : (
