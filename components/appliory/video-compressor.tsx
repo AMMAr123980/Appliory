@@ -12,6 +12,58 @@ import {
 import { toast } from "sonner";
 import { download } from "@/lib/reports";
 
+interface FFmpegInstance {
+  loaded: boolean;
+  load(opts: { coreURL: string; wasmURL: string }): Promise<boolean>;
+  on(event: "log", cb: (e: { message: string }) => void): void;
+  on(event: "progress", cb: (e: { progress: number }) => void): void;
+  writeFile(path: string, data: Uint8Array): Promise<boolean>;
+  exec(args: string[]): Promise<number>;
+  readFile(path: string): Promise<Uint8Array | string>;
+  deleteFile(path: string): Promise<boolean>;
+  terminate(): void;
+}
+
+declare global {
+  interface Window {
+    FFmpegWASM?: {
+      FFmpeg: new () => FFmpegInstance;
+    };
+  }
+}
+
+async function toBlobURL(url: string, mimeType: string): Promise<string> {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`Failed to fetch ${url} (${resp.status})`);
+  const buf = await resp.arrayBuffer();
+  return URL.createObjectURL(new Blob([buf], { type: mimeType }));
+}
+
+function loadFFmpegScript(): Promise<void> {
+  if (typeof window !== "undefined" && window.FFmpegWASM?.FFmpeg) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[data-appliory-ffmpeg="1"]',
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () =>
+        reject(new Error("Could not load FFmpeg script.")),
+      );
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "/vendor/ffmpeg/ffmpeg.js";
+    script.async = true;
+    script.dataset.applioryFfmpeg = "1";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Could not load FFmpeg script."));
+    document.head.appendChild(script);
+  });
+}
+
 const MAX_VIDEO_MB = 200;
 
 const human = (n: number) =>
@@ -20,77 +72,74 @@ const human = (n: number) =>
     : (n / 1024 / 1024).toFixed(2) + " MB";
 
 const formatDuration = (sec: number) => {
-  if (!Number.isFinite(sec) || sec <= 0) return "0:00";
+  if (!Number.isFinite(sec) || sec <= 0) return "";
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
 };
 
-type PresetKey = "whatsapp" | "balanced" | "high" | "custom";
+type CompressionMode = "level" | "target";
+type LevelKey = "light" | "balanced" | "strong";
 
-const PRESETS: Record<
-  Exclude<PresetKey, "custom">,
-  { label: string; maxHeight: number; bitrateKbps: number; hint: string }
+const LEVELS: Record<
+  LevelKey,
+  {
+    label: string;
+    sub: string;
+    crf: number;
+    maxHeight: number;
+  }
 > = {
-  whatsapp: {
-    label: "WhatsApp / Portal (480p)",
-    maxHeight: 480,
-    bitrateKbps: 900,
-    hint: "Compact size for messaging and strict upload limits",
+  light: {
+    label: "Light (~30% smaller)",
+    sub: "Best visual quality · Original resolution",
+    crf: 24,
+    maxHeight: 0,
   },
   balanced: {
-    label: "Balanced HD (720p)",
+    label: "Balanced (~55% smaller)",
+    sub: "Recommended · Sharp 720p HD",
+    crf: 28,
     maxHeight: 720,
-    bitrateKbps: 1800,
-    hint: "Good balance of visual clarity and smaller file size",
   },
-  high: {
-    label: "High Quality (1080p)",
-    maxHeight: 1080,
-    bitrateKbps: 3200,
-    hint: "Preserves sharp detail while trimming excess bitrate",
+  strong: {
+    label: "Maximum (~75% smaller)",
+    sub: "Smallest file · 480p for portals & WhatsApp",
+    crf: 32,
+    maxHeight: 480,
   },
 };
 
-function pickMimeType(): { mimeType: string; ext: string } {
-  if (typeof MediaRecorder === "undefined") {
-    return { mimeType: "", ext: "webm" };
-  }
-  const candidates: [string, string][] = [
-    ["video/mp4;codecs=avc1,mp4a.40.2", "mp4"],
-    ["video/mp4", "mp4"],
-    ["video/webm;codecs=vp9,opus", "webm"],
-    ["video/webm;codecs=vp8,opus", "webm"],
-    ["video/webm", "webm"],
-  ];
-  for (const [mime, ext] of candidates) {
-    if (MediaRecorder.isTypeSupported(mime)) {
-      return { mimeType: mime, ext };
+function parseDurationFromLogs(logs: string[]): number {
+  for (const line of logs) {
+    const m = line.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+    if (m) {
+      return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
     }
   }
-  return { mimeType: "", ext: "webm" };
+  return 0;
 }
 
 export default function VideoCompressor() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const cancelRef = useRef(false);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const probeRef = useRef<HTMLVideoElement | null>(null);
+  const ffmpegRef = useRef<FFmpegInstance | null>(null);
+  const cancelledRef = useRef(false);
 
   const [file, setFile] = useState<File | null>(null);
-  const [sourceUrl, setSourceUrl] = useState("");
   const [meta, setMeta] = useState<{
     width: number;
     height: number;
     duration: number;
   } | null>(null);
 
-  const [preset, setPreset] = useState<PresetKey>("balanced");
+  const [mode, setMode] = useState<CompressionMode>("level");
+  const [level, setLevel] = useState<LevelKey>("balanced");
   const [maxHeight, setMaxHeight] = useState<number>(720);
-  const [bitrateKbps, setBitrateKbps] = useState<number>(1800);
+  const [targetMB, setTargetMB] = useState<number>(10);
 
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [statusText, setStatusText] = useState("");
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
 
@@ -100,35 +149,32 @@ export default function VideoCompressor() {
 
   useEffect(() => {
     return () => {
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
       if (outputUrl) URL.revokeObjectURL(outputUrl);
     };
-  }, [sourceUrl, outputUrl]);
+  }, [outputUrl]);
 
-  function applyPreset(key: PresetKey) {
-    setPreset(key);
-    if (key !== "custom") {
-      setMaxHeight(PRESETS[key].maxHeight);
-      setBitrateKbps(PRESETS[key].bitrateKbps);
-    }
+  function selectLevel(key: LevelKey) {
+    setMode("level");
+    setLevel(key);
+    setMaxHeight(LEVELS[key].maxHeight);
   }
 
   function clearAll() {
-    cancelRef.current = true;
+    cancelledRef.current = true;
     try {
-      recorderRef.current?.stop();
+      ffmpegRef.current?.terminate();
+      ffmpegRef.current = null;
     } catch {
       // ignore
     }
-    if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     if (outputUrl) URL.revokeObjectURL(outputUrl);
     setFile(null);
-    setSourceUrl("");
     setMeta(null);
     setOutputBlob(null);
     setOutputUrl("");
     setOutputName("");
     setProgress(0);
+    setStatusText("");
     setBusy(false);
     setError("");
     if (inputRef.current) inputRef.current.value = "";
@@ -144,8 +190,11 @@ export default function VideoCompressor() {
     }
     setOutputBlob(null);
 
-    if (!f.type.startsWith("video/") && !/\.(mp4|webm|mov|m4v|mkv)$/i.test(f.name)) {
-      setError("Please select a readable video file (MP4, WebM, or MOV).");
+    const isVideo =
+      f.type.startsWith("video/") ||
+      /\.(mp4|webm|mov|m4v|mkv|avi|flv|wmv|3gp|mpeg|mpg|ts)$/i.test(f.name);
+    if (!isVideo) {
+      setError("Please select a video file (MP4, MOV, MKV, AVI, WebM, etc.).");
       return;
     }
     if (f.size > MAX_VIDEO_MB * 1024 * 1024) {
@@ -153,194 +202,199 @@ export default function VideoCompressor() {
       return;
     }
 
-    const url = URL.createObjectURL(f);
+    // Set file immediately — never reject if <video> tag can't preview H.265/MKV/AVI,
+    // because FFmpeg.wasm handles all codecs natively.
+    setFile(f);
+    setMeta(null);
+
+    // Suggest a sensible default target MB (~half of original, clamped 2..50 MB)
+    const origMB = f.size / (1024 * 1024);
+    setTargetMB(Math.max(2, Math.min(50, Math.round((origMB * 0.45) * 10) / 10)));
+
+    // Best-effort metadata read via <video> for quick duration/resolution display
+    const probeUrl = URL.createObjectURL(f);
     const probe = document.createElement("video");
-    probeRef.current = probe;
-    probe.preload = "auto";
+    probe.preload = "metadata";
     probe.muted = true;
     probe.playsInline = true;
-
-    let settled = false;
-    const acceptMeta = () => {
-      if (settled) return;
-      if (!probe.videoWidth || !probe.videoHeight) return;
-      settled = true;
-      probeRef.current = null;
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
-      setFile(f);
-      setSourceUrl(url);
-      setMeta({
-        width: probe.videoWidth,
-        height: probe.videoHeight,
-        duration: Number.isFinite(probe.duration) ? probe.duration : 0,
-      });
-    };
-
-    probe.onloadedmetadata = acceptMeta;
-    probe.onloadeddata = acceptMeta;
-    probe.onerror = () => {
-      if (settled) return;
-      settled = true;
-      probeRef.current = null;
-      URL.revokeObjectURL(url);
-      const code = probe.error?.code;
-      if (code === 4) {
-        setError(
-          `Your browser cannot decode "${f.name}" (commonly happens with iPhone H.265/HEVC, ProRes, or MKV codecs). Please use an H.264 MP4 or WebM video, or try another browser.`,
-        );
-      } else {
-        setError(
-          `Could not decode "${f.name}". Try an H.264 MP4 or WebM video file.`,
-        );
+    probe.onloadedmetadata = () => {
+      if (probe.videoWidth && probe.videoHeight) {
+        setMeta({
+          width: probe.videoWidth,
+          height: probe.videoHeight,
+          duration: Number.isFinite(probe.duration) ? probe.duration : 0,
+        });
       }
+      URL.revokeObjectURL(probeUrl);
     };
-    probe.src = url;
-    probe.load();
+    probe.onerror = () => {
+      URL.revokeObjectURL(probeUrl);
+    };
+    probe.src = probeUrl;
+  }
+
+  async function ensureFFmpeg(): Promise<FFmpegInstance> {
+    if (ffmpegRef.current && ffmpegRef.current.loaded) {
+      return ffmpegRef.current;
+    }
+    await loadFFmpegScript();
+    const FFmpegCtor = window.FFmpegWASM?.FFmpeg;
+    if (!FFmpegCtor) {
+      throw new Error("Video compression engine failed to initialize.");
+    }
+    const ffmpeg = new FFmpegCtor();
+    ffmpegRef.current = ffmpeg;
+
+    const cdns = [
+      "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd",
+      "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd",
+    ];
+
+    let lastErr: unknown = null;
+    for (const baseURL of cdns) {
+      try {
+        await ffmpeg.load({
+          coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+          wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+        });
+        return ffmpeg;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr instanceof Error
+      ? lastErr
+      : new Error("Could not load video compression engine.");
   }
 
   async function compressVideo() {
-    if (!file || !sourceUrl || !meta || busy) return;
-    const { mimeType, ext } = pickMimeType();
-    if (typeof MediaRecorder === "undefined" || !mimeType) {
-      setError(
-        "Your current browser does not support in-browser video encoding (MediaRecorder). Please try Chrome, Edge, or Firefox on desktop.",
-      );
-      return;
-    }
-
+    if (!file || busy) return;
     setError("");
     setBusy(true);
     setProgress(0);
-    cancelRef.current = false;
+    cancelledRef.current = false;
 
-    const video = document.createElement("video");
-    video.src = sourceUrl;
-    video.playsInline = true;
+    const logs: string[] = [];
 
     try {
-      await new Promise<void>((resolve, reject) => {
-        video.onloadeddata = () => resolve();
-        video.onerror = () => reject(new Error("Could not load video for compression."));
+      setStatusText("Loading video compression engine (one-time download ~30 MB)...");
+      const ffmpeg = await ensureFFmpeg();
+      if (cancelledRef.current) return;
+
+      ffmpeg.on("log", ({ message }) => {
+        logs.push(message);
+      });
+      ffmpeg.on("progress", ({ progress: p }) => {
+        if (Number.isFinite(p) && p >= 0 && p <= 1) {
+          setProgress(Math.min(99, Math.round(p * 100)));
+        }
       });
 
-      const scale =
-        maxHeight > 0 && meta.height > maxHeight ? maxHeight / meta.height : 1;
-      const targetW = Math.max(2, Math.round((meta.width * scale) / 2) * 2);
-      const targetH = Math.max(2, Math.round((meta.height * scale) / 2) * 2);
+      setStatusText("Preparing your video...");
+      const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
+      const inputExt = extMatch ? extMatch[1].toLowerCase() : "mp4";
+      const inputName = `input.${inputExt}`;
+      const outputFileName = "output.mp4";
 
-      const canvas = document.createElement("canvas");
-      canvas.width = targetW;
-      canvas.height = targetH;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas 2D context unavailable.");
+      await ffmpeg.writeFile(inputName, new Uint8Array(await file.arrayBuffer()));
+      if (cancelledRef.current) return;
 
-      const canvasStream = canvas.captureStream(30);
-
-      // Route audio silently via Web Audio API so output retains audio without speaker playback
-      let audioCtx: AudioContext | null = null;
-      try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        if (AudioCtx) {
-          audioCtx = new AudioCtx();
-          const sourceNode = audioCtx.createMediaElementSource(video);
-          const destNode = audioCtx.createMediaStreamDestination();
-          sourceNode.connect(destNode);
-          destNode.stream.getAudioTracks().forEach((track) => {
-            canvasStream.addTrack(track);
-          });
+      let durationSec = meta?.duration || 0;
+      if (mode === "target" && durationSec <= 0) {
+        // Quick probe via ffmpeg to read duration for HEVC/MKV/AVI files
+        try {
+          await ffmpeg.exec(["-i", inputName]);
+        } catch {
+          // ffmpeg exits non-zero with no output file; duration is in logs
         }
-      } catch {
-        // Proceed video-only if audio capture fails
+        durationSec = parseDurationFromLogs(logs);
       }
 
-      const chunks: BlobPart[] = [];
-      const recorder = new MediaRecorder(canvasStream, {
-        mimeType,
-        videoBitsPerSecond: bitrateKbps * 1000,
-        audioBitsPerSecond: 96_000,
-      });
-      recorderRef.current = recorder;
+      const args: string[] = ["-i", inputName];
 
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
+      // Scale filter (ensure even width & height for H.264)
+      if (maxHeight > 0) {
+        args.push("-vf", `scale=-2:'min(${maxHeight},ih)'`);
+      } else {
+        args.push("-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2");
+      }
 
-      const stopped = new Promise<Blob>((resolve, reject) => {
-        recorder.onstop = () => {
-          if (audioCtx) {
-            audioCtx.close().catch(() => {});
-          }
-          if (cancelRef.current) {
-            reject(new Error("Compression cancelled."));
-            return;
-          }
-          resolve(new Blob(chunks, { type: mimeType.split(";")[0] }));
-        };
-        recorder.onerror = () => reject(new Error("MediaRecorder encoding error."));
-      });
+      args.push("-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p");
 
-      recorder.start(250);
-      await video.play();
+      if (mode === "target" && durationSec > 0) {
+        // Reserve ~96 kbps for audio, rest for video
+        const audioKbps = 96;
+        const totalKbps = Math.floor((targetMB * 8192) / durationSec);
+        const videoKbps = Math.max(120, totalKbps - audioKbps);
+        args.push(
+          "-b:v",
+          `${videoKbps}k`,
+          "-maxrate",
+          `${Math.round(videoKbps * 1.25)}k`,
+          "-bufsize",
+          `${videoKbps * 2}k`,
+          "-c:a",
+          "aac",
+          "-b:a",
+          `${audioKbps}k`,
+        );
+      } else {
+        const crf = mode === "level" ? LEVELS[level].crf : 28;
+        args.push("-crf", String(crf), "-c:a", "aac", "-b:a", "96k");
+      }
 
-      let rafId = 0;
-      const drawFrame = () => {
-        if (cancelRef.current) return;
-        ctx.drawImage(video, 0, 0, targetW, targetH);
-        if (meta.duration > 0) {
-          setProgress(
-            Math.min(99, Math.round((video.currentTime / meta.duration) * 100)),
-          );
-        }
-        if (!video.paused && !video.ended) {
-          rafId = requestAnimationFrame(drawFrame);
-        }
-      };
-      rafId = requestAnimationFrame(drawFrame);
+      args.push("-movflags", "+faststart", "-y", outputFileName);
 
-      await new Promise<void>((resolve) => {
-        video.onended = () => {
-          cancelAnimationFrame(rafId);
-          ctx.drawImage(video, 0, 0, targetW, targetH);
-          resolve();
-        };
-      });
+      setStatusText("Compressing video locally in your browser...");
+      const exitCode = await ffmpeg.exec(args);
+      if (cancelledRef.current) return;
 
-      setProgress(100);
-      if (recorder.state !== "inactive") recorder.stop();
-      const blob = await stopped;
+      if (exitCode !== 0) {
+        throw new Error(
+          "Video compression failed for this file. Try lowering the resolution or using another preset.",
+        );
+      }
+
+      const data = await ffmpeg.readFile(outputFileName);
+      const bytes =
+        data instanceof Uint8Array
+          ? new Uint8Array(data)
+          : new TextEncoder().encode(String(data));
+      const blob = new Blob([bytes], { type: "video/mp4" });
+
+      // Clean up virtual filesystem memory
+      await ffmpeg.deleteFile(inputName).catch(() => {});
+      await ffmpeg.deleteFile(outputFileName).catch(() => {});
 
       const baseName = file.name.replace(/\.[^.]+$/, "");
-      const outName = `${baseName}-compressed.${ext}`;
+      const outName = `${baseName}-compressed.mp4`;
+
       if (outputUrl) URL.revokeObjectURL(outputUrl);
       setOutputBlob(blob);
       setOutputUrl(URL.createObjectURL(blob));
       setOutputName(outName);
-      toast.success("Video compressed locally in your browser.");
+      setProgress(100);
+      setStatusText("");
+      toast.success("Video compressed locally in your browser!");
     } catch (e) {
-      if (!cancelRef.current) {
-        setError(e instanceof Error ? e.message : "Could not compress video.");
+      if (!cancelledRef.current) {
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Could not compress this video in your browser.",
+        );
       }
     } finally {
-      video.pause();
-      video.src = "";
       setBusy(false);
     }
   }
-
-  const estimatedBytes =
-    meta && meta.duration > 0
-      ? ((bitrateKbps + 96) * 1000 * meta.duration) / 8
-      : 0;
 
   return (
     <section className="panel panel-body" style={{ maxWidth: 920, margin: "0 auto 36px" }}>
       <input
         ref={inputRef}
         type="file"
-        accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
+        accept="video/*,.mp4,.mov,.mkv,.avi,.webm,.m4v,.flv,.wmv,.3gp"
         hidden
         onChange={(e) => handleFiles(e.target.files)}
       />
@@ -366,13 +420,14 @@ export default function VideoCompressor() {
           }}
         >
           <UploadCloud size={32} />
-          <strong>Select or drop a video file to compress</strong>
+          <strong>Select or drop any video file to compress</strong>
           <span>
-            Supports MP4, WebM, MOV up to {MAX_VIDEO_MB} MB · 100% browser-based, zero uploads
+            Supports MP4, MOV (iPhone HEVC), MKV, AVI, WebM up to {MAX_VIDEO_MB} MB · 100% private, zero uploads
           </span>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 20 }}>
+          {/* Selected file summary */}
           <div
             style={{
               display: "flex",
@@ -389,10 +444,9 @@ export default function VideoCompressor() {
               <div>
                 <strong style={{ display: "block", fontSize: 15 }}>{file.name}</strong>
                 <span style={{ fontSize: 13, color: "var(--muted)" }}>
-                  Original: {human(file.size)}
-                  {meta
-                    ? ` · ${meta.width}×${meta.height} px · ${formatDuration(meta.duration)}`
-                    : ""}
+                  Original size: <strong>{human(file.size)}</strong>
+                  {meta?.width ? ` · ${meta.width}×${meta.height} px` : ""}
+                  {meta?.duration ? ` · ${formatDuration(meta.duration)}` : ""}
                 </span>
               </div>
             </div>
@@ -401,97 +455,119 @@ export default function VideoCompressor() {
             </button>
           </div>
 
-          {/* Preset selector */}
+          {/* Ask user how much they want to compress */}
           <div>
-            <label style={{ display: "block", fontWeight: 600, marginBottom: 8, fontSize: 14 }}>
-              Compression preset
-            </label>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
-              {(Object.keys(PRESETS) as Exclude<PresetKey, "custom">[]).map((k) => {
-                const active = preset === k;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => applyPreset(k)}
-                    style={{
-                      textAlign: "left",
-                      padding: "12px 14px",
-                      borderRadius: 10,
-                      border: active ? "2px solid var(--accent)" : "1px solid var(--line)",
-                      background: active ? "var(--green)" : "#fff",
-                    }}
-                  >
-                    <strong style={{ display: "block", fontSize: 13.5, marginBottom: 4 }}>
-                      {PRESETS[k].label}
-                    </strong>
-                    <span style={{ fontSize: 12, color: "var(--muted)", display: "block" }}>
-                      {PRESETS[k].hint}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Fine controls */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
-            <div>
-              <label htmlFor="vc-res" style={{ display: "block", fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
-                Max height (resolution)
-              </label>
-              <select
-                id="vc-res"
+            <strong style={{ display: "block", fontSize: 15, marginBottom: 10 }}>
+              How much do you want to compress this video?
+            </strong>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+              <button
+                type="button"
                 disabled={busy}
-                value={maxHeight}
-                onChange={(e) => {
-                  setPreset("custom");
-                  setMaxHeight(Number(e.target.value));
-                }}
-                style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--line)" }}
+                onClick={() => setMode("level")}
+                className={mode === "level" ? "button dark small" : "button small"}
               >
-                <option value={0}>Original ({meta?.height ?? "—"}p)</option>
-                <option value={1080}>1080p Full HD</option>
-                <option value={720}>720p HD (Recommended)</option>
-                <option value={480}>480p SD (Compact)</option>
-                <option value={360}>360p (Smallest)</option>
-              </select>
+                By Compression Level (%)
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setMode("target")}
+                className={mode === "target" ? "button dark small" : "button small"}
+              >
+                By Target File Size (MB)
+              </button>
             </div>
 
-            <div>
-              <label htmlFor="vc-bitrate" style={{ display: "block", fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
-                Target video bitrate: <strong>{bitrateKbps} kbps</strong>
-              </label>
-              <input
-                id="vc-bitrate"
-                type="range"
-                min={400}
-                max={4500}
-                step={100}
-                disabled={busy}
-                value={bitrateKbps}
-                onChange={(e) => {
-                  setPreset("custom");
-                  setBitrateKbps(Number(e.target.value));
-                }}
-                style={{ width: "100%" }}
-              />
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--muted)" }}>
-                <span>400 kbps (Smaller)</span>
-                <span>4500 kbps (Sharper)</span>
+            {mode === "level" ? (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
+                {(Object.keys(LEVELS) as LevelKey[]).map((k) => {
+                  const active = level === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => selectLevel(k)}
+                      style={{
+                        textAlign: "left",
+                        padding: "12px 14px",
+                        borderRadius: 10,
+                        border: active ? "2px solid var(--accent)" : "1px solid var(--line)",
+                        background: active ? "var(--green)" : "#fff",
+                      }}
+                    >
+                      <strong style={{ display: "block", fontSize: 13.5, marginBottom: 4 }}>
+                        {LEVELS[k].label}
+                      </strong>
+                      <span style={{ fontSize: 12, color: "var(--muted)", display: "block" }}>
+                        {LEVELS[k].sub}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
+            ) : (
+              <div style={{ display: "grid", gap: 12 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {[5, 10, 25, 50].map((mb) => (
+                    <button
+                      key={mb}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setTargetMB(mb)}
+                      className={targetMB === mb ? "button dark small" : "button small"}
+                    >
+                      Under {mb} MB
+                    </button>
+                  ))}
+                </div>
+                <div style={{ maxWidth: 260 }}>
+                  <label htmlFor="vc-target-mb" style={{ display: "block", fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+                    Custom target size (MB)
+                  </label>
+                  <input
+                    id="vc-target-mb"
+                    type="number"
+                    min={1}
+                    max={MAX_VIDEO_MB}
+                    step={0.5}
+                    disabled={busy}
+                    value={targetMB}
+                    onChange={(e) => setTargetMB(Math.max(1, Number(e.target.value) || 1))}
+                    style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--line)" }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
-          {estimatedBytes > 0 && (
-            <div className="info-note" style={{ margin: 0 }}>
-              <ShieldCheck size={16} />
-              <span>
-                Estimated output size: <strong>~{human(estimatedBytes)}</strong> (actual size varies by video motion &amp; browser codec). Encoding runs at 1× playback speed locally in your browser.
-              </span>
-            </div>
-          )}
+          {/* Output Resolution Option */}
+          <div style={{ maxWidth: 280 }}>
+            <label htmlFor="vc-res" style={{ display: "block", fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+              Output resolution
+            </label>
+            <select
+              id="vc-res"
+              disabled={busy}
+              value={maxHeight}
+              onChange={(e) => setMaxHeight(Number(e.target.value))}
+              style={{ width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid var(--line)" }}
+            >
+              <option value={0}>Original resolution</option>
+              <option value={1080}>1080p Full HD</option>
+              <option value={720}>720p HD (Recommended)</option>
+              <option value={480}>480p SD (Compact)</option>
+              <option value={360}>360p (Smallest)</option>
+            </select>
+          </div>
+
+          <div className="info-note" style={{ margin: 0 }}>
+            <ShieldCheck size={16} />
+            <span>
+              Outputs a universal <strong>H.264 MP4</strong> file processed 100% on your device. No video leaves your browser.
+            </span>
+          </div>
 
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             {!busy ? (
@@ -499,18 +575,7 @@ export default function VideoCompressor() {
                 Compress Video Now
               </button>
             ) : (
-              <button
-                type="button"
-                className="button"
-                onClick={() => {
-                  cancelRef.current = true;
-                  try {
-                    recorderRef.current?.stop();
-                  } catch {
-                    // ignore
-                  }
-                }}
-              >
+              <button type="button" className="button" onClick={clearAll}>
                 <X size={15} /> Cancel ({progress}%)
               </button>
             )}
@@ -536,7 +601,7 @@ export default function VideoCompressor() {
                 />
               </div>
               <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 6 }}>
-                Compressing frame by frame in your browser… {progress}% complete. Keep this tab open until finished.
+                {statusText} {progress > 0 ? `(${progress}%)` : ""}
               </p>
             </div>
           )}
@@ -561,7 +626,7 @@ export default function VideoCompressor() {
                     Original: {human(file.size)} ·{" "}
                     {outputBlob.size < file.size
                       ? `Reduced by ${Math.round(((file.size - outputBlob.size) / file.size) * 100)}%`
-                      : "Output is not smaller — try lowering bitrate or resolution"}
+                      : "Try a lower resolution or smaller target MB"}
                   </span>
                 </div>
                 <button
@@ -569,7 +634,7 @@ export default function VideoCompressor() {
                   className="button dark"
                   onClick={() => download(outputBlob, outputName)}
                 >
-                  <Download size={16} /> Download Video
+                  <Download size={16} /> Download Compressed MP4
                 </button>
               </div>
               <video

@@ -796,7 +796,7 @@ All encoding runs locally on your device using HTML5 Canvas and the browser Medi
     answer:
       "Select a video file (up to 200 MB), choose a compression preset (WhatsApp 480p, Balanced 720p, High Quality 1080p, or Custom bitrate), and click Compress Video Now. Your browser re-encodes the video locally and lets you preview and download the smaller file.",
     action: "Compress video",
-    accepts: "video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v",
+    accepts: "video/*,.mp4,.mov,.mkv,.avi,.webm,.m4v,.flv,.wmv,.3gp",
     steps: [
       "Select an MP4, WebM, or MOV video file (up to 200 MB) from your device.",
       "Pick a preset (WhatsApp 480p, Balanced 720p, High Quality 1080p) or set a custom resolution and bitrate.",
