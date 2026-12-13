@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
+import { ShieldCheck, ArrowUpRight } from "lucide-react";
+import { pageMetadata, breadcrumb } from "@/lib/seo";
+import { StructuredData } from "@/components/appliory/structured-data";
 
 export const metadata: Metadata = {
   ...pageMetadata(
@@ -14,170 +16,123 @@ export const metadata: Metadata = {
 const steps = [
   {
     number: "01",
-    title: "You select your files",
+    title: "Select your files locally",
     description:
-      "You choose files from your device using the tool's file picker or by dragging and dropping. Files are loaded into your browser's memory — they never leave your device at this stage.",
+      "Choose files from your device using the file picker or drag-and-drop. Files load into your browser's local memory — they are never transmitted to any server.",
   },
   {
     number: "02",
-    title: "Your browser processes them",
+    title: "Process directly in your browser",
     description:
-      "Appliory's JavaScript code runs the tool operation entirely within your browser — compressing an image, counting PDF pages, checking file sizes, or detecting duplicates. No data is sent to our servers.",
+      "Appliory runs HTML5 Canvas, PDF.js, and Web Crypto SHA-256 directly inside your browser to compress images, count PDF pages, extract text-based tables, or detect duplicate bytes.",
   },
   {
     number: "03",
-    title: "You download the result",
+    title: "Preview and download the output",
     description:
-      "The processed output (compressed image, converted file, or report) is generated in your browser and offered for download directly to your device. We receive nothing.",
+      "Inspect the actual compressed KB size, pixel dimensions, or extracted Excel table before saving. Everything is generated on your device and downloaded straight to your storage.",
   },
   {
     number: "04",
-    title: "Session ends, files cleared",
+    title: "Close the tab to clear everything",
     description:
-      "When you close or refresh the tab, your browser clears the files from memory. Appliory has no record of the files you processed. Download everything you need before leaving.",
+      "Refreshing or closing the browser tab immediately clears selected files from memory. Appliory keeps zero copies of your personal documents.",
   },
 ];
 
-const tools = [
+const toolsList = [
   {
-    name: "Image Compressor",
-    how: "Reduces JPEG, PNG, and WebP file size by adjusting compression quality in your browser using the Canvas API. Output size depends on the original image, its dimensions, and the compression level you select.",
+    name: "Image Compressor (20KB, 50KB & Custom)",
+    how: "Balances JPEG quality and pixel dimensions using the browser Canvas API. Output size depends on the source image, dimensions, and chosen compression target.",
     limit: "25 MB per file, up to 40 files",
   },
   {
-    name: "Image Resizer",
-    how: "Redraws your image at a new pixel size using the Canvas API in your browser. No quality loss beyond standard JPEG or PNG re-encoding.",
-    limit: "25 MB per file",
-  },
-  {
-    name: "Passport Photo Maker",
-    how: "Crops and resizes your photo to common passport dimensions. Output must still meet the official biometric requirements of the destination country — always verify before printing.",
+    name: "Image Resizer & Passport Photo Maker",
+    how: "Resizes portraits to exact pixel dimensions (such as 600×600, 350×467, or 35×45 mm at 300 DPI). Always verify official biometric lighting and framing rules independently.",
     limit: "25 MB per file",
   },
   {
     name: "File Size Checker",
-    how: "Reads the file metadata (not the content) in your browser and displays the exact size in KB and MB. Instant — no processing required.",
-    limit: "Any size file",
+    how: "Reads exact byte counts in your browser and compares them against binary MB (1,048,576 bytes) or KB limits without inspecting file contents.",
+    limit: "Any file format",
   },
   {
-    name: "PDF Page Counter",
-    how: "Parses the PDF structure in your browser using PDF.js to count pages and extract a brief text summary from selectable text layers.",
+    name: "PDF Page Counter & Summary",
+    how: "Uses PDF.js in your browser to count pages, flag pages lacking selectable text, and build a local extractive summary without any AI model.",
     limit: "25 MB per file",
-  },
-  {
-    name: "Duplicate File Finder",
-    how: "Hashes each file with SHA-256 in your browser. Files with identical hashes are exact byte-for-byte duplicates, regardless of their file name.",
-    limit: "40 files, 200 MB total",
   },
   {
     name: "PDF to Excel Converter",
-    how: "Extracts tabular data from text-based PDFs in your browser. Scanned PDFs (images of documents) do not contain selectable text and cannot be converted without OCR software.",
+    how: "Extracts positioned text tables from native text-based PDFs into editable XLSX or CSV spreadsheets while preserving leading zeros. Scanned PDFs require OCR.",
     limit: "25 MB per file",
   },
   {
-    name: "Application Document Checker",
-    how: "Compares your selected documents against a configurable checklist of requirements: file type, size limit, page count, and duplicate status. Reports pass/fail per item.",
-    limit: "40 files, 25 MB per file, 200 MB total",
+    name: "Duplicate File Finder & Document Checker",
+    how: "Hashes selected files with SHA-256 in your browser to detect exact byte-level duplicates and verifies checklist rules against your chosen requirements.",
+    limit: "40 files, 25 MB per file, 200 MB batch",
   },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <main className="max-w-3xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold mb-3">How Appliory Works</h1>
-      <p className="text-slate-600 mb-10 text-base leading-relaxed">
-        Every Appliory tool runs entirely in your browser. Your document and
-        image contents are never transmitted to our servers. This page explains
-        exactly what happens when you use a tool.
-      </p>
+    <main>
+      <StructuredData
+        data={breadcrumb([
+          ["Home", "/"],
+          ["How It Works", "/how-it-works"],
+        ])}
+      />
+      <section className="page-hero wrap">
+        <span className="eyebrow">ARCHITECTURE &amp; PRIVACY</span>
+        <h1>How Appliory Works</h1>
+        <p>
+          Every Appliory tool runs inside your web browser. Your document and image contents are never uploaded to our servers.
+        </p>
+      </section>
 
-      {/* Steps */}
-      <section className="mb-12">
-        <h2 className="text-xl font-semibold mb-6">The Four-Step Process</h2>
-        <div className="space-y-6">
-          {steps.map((step) => (
-            <div key={step.number} className="flex gap-5">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-teal-700 text-white flex items-center justify-center text-sm font-bold">
-                {step.number}
-              </div>
+      <article className="article" style={{ maxWidth: 820, padding: "0 24px 60px" }}>
+        <div className="info-note">
+          <ShieldCheck size={16} />
+          Privacy by architecture: your files stay on your device. Standard web analytics and ads still run on pages without accessing your file contents. See our{" "}
+          <Link href="/privacy" style={{ textDecoration: "underline", color: "var(--accent)" }}>Privacy Policy</Link>.
+        </div>
+
+        <h2>The Four-Step Workflow</h2>
+        <div style={{ display: "grid", gap: 14, marginBottom: 32 }}>
+          {steps.map((s) => (
+            <div key={s.number} className="panel panel-body" style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+              <strong style={{ color: "var(--accent)", fontSize: 18, minWidth: 28 }}>{s.number}</strong>
               <div>
-                <h3 className="font-semibold text-slate-800 mb-1">
-                  {step.title}
-                </h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  {step.description}
-                </p>
+                <h3 style={{ margin: "0 0 4px", fontSize: 16 }}>{s.title}</h3>
+                <p style={{ margin: 0, fontSize: 14 }}>{s.description}</p>
               </div>
             </div>
           ))}
         </div>
-      </section>
 
-      {/* Privacy note */}
-      <section className="mb-12 bg-teal-50 border border-teal-200 rounded-lg p-6">
-        <h2 className="text-lg font-semibold text-teal-800 mb-2">
-          Why we built it this way
-        </h2>
-        <p className="text-teal-900 text-sm leading-relaxed">
-          Many applicants need to compress or resize sensitive documents:
-          identity cards, degree certificates, bank statements. We built
-          Appliory as a fully browser-based platform so you never have to trust
-          us with those files. Your privacy is structural, not just a policy.
-        </p>
-        <p className="text-teal-900 text-sm leading-relaxed mt-3">
-          Standard analytics (page views, session counts) and ads still run on
-          the site — these do not involve your files. See our{" "}
-          <Link href="/privacy" className="underline font-medium">
-            Privacy Policy
-          </Link>{" "}
-          for the full picture.
-        </p>
-      </section>
-
-      {/* Per-tool explanations */}
-      <section className="mb-12">
-        <h2 className="text-xl font-semibold mb-6">How Each Tool Works</h2>
-        <div className="space-y-5">
-          {tools.map((tool) => (
-            <div
-              key={tool.name}
-              className="border border-slate-200 rounded-lg p-5 bg-white"
-            >
-              <h3 className="font-semibold text-slate-800 mb-1">{tool.name}</h3>
-              <p className="text-slate-600 text-sm mb-2 leading-relaxed">
-                {tool.how}
-              </p>
-              <p className="text-xs text-slate-400 font-medium">
-                Limit: {tool.limit}
-              </p>
+        <h2>How Each Tool Operates</h2>
+        <div style={{ display: "grid", gap: 14, marginBottom: 32 }}>
+          {toolsList.map((t) => (
+            <div key={t.name} className="finding-row">
+              <h3>{t.name}</h3>
+              <p>{t.how}</p>
+              <small>Session limit: {t.limit}</small>
             </div>
           ))}
         </div>
-      </section>
 
-      {/* CTA */}
-      <section className="border-t border-slate-200 pt-8">
-        <div className="flex flex-wrap gap-4">
-          <Link
-            href="/tools"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-800 transition-colors"
-          >
-            Browse All Tools
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          <Link href="/tools" className="button dark">
+            Browse All Tools <ArrowUpRight size={15} />
           </Link>
-          <Link
-            href="/faq"
-            className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:border-slate-400 transition-colors"
-          >
-            FAQ
+          <Link href="/faq" className="button">
+            Read FAQ
           </Link>
-          <Link
-            href="/about"
-            className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:border-slate-400 transition-colors"
-          >
+          <Link href="/about" className="button">
             About Appliory
           </Link>
         </div>
-      </section>
+      </article>
     </main>
   );
 }

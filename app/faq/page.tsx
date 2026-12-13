@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Plus, ArrowUpRight } from "lucide-react";
 import { faqs } from "@/lib/content";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, breadcrumb } from "@/lib/seo";
 import { StructuredData } from "@/components/appliory/structured-data";
-import { absolute } from "@/lib/seo";
 
 export const metadata: Metadata = {
   ...pageMetadata(
@@ -16,7 +16,13 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <>
+    <main>
+      <StructuredData
+        data={breadcrumb([
+          ["Home", "/"],
+          ["FAQ", "/faq"],
+        ])}
+      />
       <StructuredData
         data={{
           "@context": "https://schema.org",
@@ -28,55 +34,42 @@ export default function FaqPage() {
           })),
         }}
       />
-      <main className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold mb-2">
-          Frequently Asked Questions
-        </h1>
-        <p className="text-slate-600 mb-10">
-          Common questions about Appliory&rsquo;s tools, privacy, file limits,
-          and how everything works.
+      <section className="page-hero wrap">
+        <span className="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
+        <h1>Answers about checks, privacy &amp; limits.</h1>
+        <p>
+          Everything you need to know about how Appliory processes files in your browser, what our tools can verify, and where manual review is still required.
         </p>
+      </section>
 
-        <div className="space-y-6">
-          {faqs.map(([q, a], i) => (
-            <div
-              key={i}
-              className="border border-slate-200 rounded-lg p-5 bg-white"
-            >
-              <h2 className="text-base font-semibold text-slate-800 mb-2">
+      <section className="wrap content-section" style={{ maxWidth: 820 }}>
+        <div className="faq-list">
+          {faqs.map(([q, a]) => (
+            <details key={q}>
+              <summary>
                 {q}
-              </h2>
-              <p className="text-slate-600 text-sm leading-relaxed">{a}</p>
-            </div>
+                <Plus size={17} />
+              </summary>
+              <p>{a}</p>
+            </details>
           ))}
         </div>
 
-        <div className="mt-12 pt-8 border-t border-slate-200">
-          <p className="text-sm text-slate-500 mb-4">
-            Didn&rsquo;t find your answer?
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-teal-700 text-white rounded-lg text-sm font-medium hover:bg-teal-800 transition-colors"
-            >
-              Contact Us
+        <div className="cta-band" style={{ margin: "40px 0 0", maxWidth: "none" }}>
+          <div>
+            <h2>Still have a question?</h2>
+            <p>Reach out directly or explore how our local browser architecture works.</p>
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link href="/contact" className="button dark">
+              Contact Us <ArrowUpRight size={15} />
             </Link>
-            <Link
-              href="/about"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:border-slate-400 transition-colors"
-            >
-              About Appliory
-            </Link>
-            <Link
-              href="/privacy"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:border-slate-400 transition-colors"
-            >
-              Privacy Policy
+            <Link href="/how-it-works" className="button">
+              How It Works
             </Link>
           </div>
         </div>
-      </main>
-    </>
+      </section>
+    </main>
   );
 }

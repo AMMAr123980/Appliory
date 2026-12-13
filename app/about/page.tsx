@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { pageMetadata, breadcrumb } from "@/lib/seo";
+import { StructuredData } from "@/components/appliory/structured-data";
 
 export const metadata: Metadata = {
   ...pageMetadata(
@@ -13,153 +15,84 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="max-w-3xl mx-auto px-4 py-12 prose prose-slate">
-      <h1 className="text-3xl font-bold mb-4">About Appliory</h1>
-
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">What is Appliory?</h2>
+    <main>
+      <StructuredData
+        data={breadcrumb([
+          ["Home", "/"],
+          ["About Appliory", "/about"],
+        ])}
+      />
+      <section className="page-hero wrap">
+        <span className="eyebrow">ABOUT APPLIORY</span>
+        <h1>Private document &amp; image tools built for real applications.</h1>
         <p>
-          Appliory is a free, privacy-first web platform that provides practical
-          document and image tools for people preparing application files — job
-          applications, university admissions, government portals, and official
-          form submissions. Every tool runs entirely inside your browser: no
-          document contents are uploaded to Appliory servers.
-        </p>
-        <p>
-          The platform was built to solve a simple but common problem: applicants
-          often need to compress, resize, or verify their files before submitting
-          them to portals with strict size limits. Appliory gives you the tools
-          to do that quickly, privately, and at no cost.
+          Appliory is a free, browser-based platform created by Ammar Hassan Malik to help students, job seekers, and professionals prepare compliant files without uploading sensitive documents to third-party servers.
         </p>
       </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">Our Tools</h2>
-        <ul className="list-disc list-inside space-y-1">
+      <article className="article" style={{ maxWidth: 820, padding: "0 24px 60px" }}>
+        <div className="info-note">
+          <ShieldCheck size={16} />
+          All document and image processing happens locally inside your browser. No document contents are transmitted to Appliory servers.
+        </div>
+
+        <h2>Why Appliory Was Built</h2>
+        <p>
+          Every year, applicants preparing university admissions, international scholarships, visa forms, and public service commission portals (such as PPSC and FPSC) face frustrating upload errors: photographs rejected for exceeding 25 KB or 50 KB, transcripts exceeding page ceilings, or accidentally duplicated attachments.
+        </p>
+        <p>
+          Most free online utilities require uploading personal identity cards, academic degrees, or bank statements to unknown remote servers. Appliory was designed to eliminate that privacy risk by running HTML5 Canvas, PDF.js, and Web Crypto SHA-256 directly on your own device.
+        </p>
+
+        <h2>Core Tools &amp; Capabilities</h2>
+        <ul>
           <li>
-            <strong>Image Compressor</strong> — Reduce image file size in KB/MB.
-            Supports JPEG, PNG, and WebP. Output size depends on the original
-            image, dimensions, and compression settings.
+            <strong>Application Document Checker:</strong> Validate missing checklist items, file formats via binary signatures, byte limits, PDF page counts, image dimensions, and SHA-256 duplicates in one workspace.
           </li>
           <li>
-            <strong>Image Resizer</strong> — Resize images to specific pixel
-            dimensions without server uploads.
+            <strong>Image Compressor (20KB, 50KB &amp; Custom KB):</strong> Reduce JPG, PNG, and WebP images toward portal targets while previewing actual output size and visual clarity before downloading.
           </li>
           <li>
-            <strong>Passport Photo Maker</strong> — Crop and size a photo to
-            common passport dimensions. Always verify official biometric
-            requirements before submitting.
+            <strong>Passport Photo Maker &amp; Image Resizer:</strong> Format photos to exact pixel dimensions including US DS-160, US Diversity Visa, UK Digital Passport, Pak-Identity, and 35×45 mm print sizes.
           </li>
           <li>
-            <strong>File Size Checker</strong> — Instantly see the exact size of
-            any file in KB and MB before uploading it to a portal.
+            <strong>PDF to Excel Converter &amp; PDF Page Counter:</strong> Extract tables from text-based PDFs to XLSX/CSV (preserving leading zeros) and count pages or inspect selectable text locally.
           </li>
           <li>
-            <strong>PDF Page Counter</strong> — Count pages in a PDF and view a
-            brief content summary.
-          </li>
-          <li>
-            <strong>Duplicate File Finder</strong> — Detect exact duplicate
-            files using SHA-256 checksums.
-          </li>
-          <li>
-            <strong>PDF to Excel Converter</strong> — Extract tabular data from
-            text-based PDFs. Scanned PDFs require OCR software.
-          </li>
-          <li>
-            <strong>Application Document Checker</strong> — Verify that your
-            document set meets common portal requirements before submission.
+            <strong>File Size Checker &amp; Duplicate File Finder:</strong> Measure exact bytes/KB/MB against custom ceilings and detect identical files by SHA-256 hash.
           </li>
         </ul>
-      </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">Technical Limits</h2>
+        <h2>Technical Limits &amp; Transparency</h2>
         <p>
-          Each tool processes files locally in your browser using JavaScript.
-          Current limits per tool session:
+          Because processing runs in your browser memory rather than on a remote server cluster, each tool session supports up to <strong>25 MB per file</strong>, <strong>40 files per batch</strong>, and <strong>200 MB total</strong>. Appliory clearly documents what each tool cannot verify: resizing pixels does not guarantee biometric passport approval, text-based PDF extraction does not perform OCR on scanned images, and passing technical checks never guarantees institutional acceptance.
         </p>
-        <ul className="list-disc list-inside space-y-1">
-          <li>Maximum file size: 25 MB per file</li>
-          <li>Maximum batch size: 40 files</li>
-          <li>Maximum total batch data: 200 MB</li>
-        </ul>
-        <p>
-          These limits reflect practical browser memory constraints. Larger files
-          may cause slower processing depending on your device.
-        </p>
-      </section>
 
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">Privacy Commitment</h2>
+        <h2>Who Runs Appliory</h2>
         <p>
-          Appliory does not receive, store, or transmit your document or image
-          contents. All file processing happens locally in your browser. We
-          collect only standard analytics data (page views, session counts)
-          through Google Analytics and Ahrefs Analytics to understand how the
-          platform is used. For full details, see our{" "}
-          <Link href="/privacy" className="underline text-teal-700">
-            Privacy Policy
+          Appliory is developed and maintained by <strong>Ammar Hassan Malik</strong>, a software engineer based in Pakistan. The platform is funded transparently through standard web advertising (Google AdSense) while keeping every tool 100% free with no account or paywall.
+        </p>
+
+        <h2>Contact &amp; Policies</h2>
+        <p>
+          Questions, bug reports, or privacy inquiries are welcome at{" "}
+          <a href="mailto:fitduo07@gmail.com" style={{ color: "var(--accent)", textDecoration: "underline" }}>
+            fitduo07@gmail.com
+          </a>{" "}
+          or via our <Link href="/contact" style={{ color: "var(--accent)", textDecoration: "underline" }}>Contact page</Link>. You can also review our{" "}
+          <Link href="/privacy" style={{ color: "var(--accent)", textDecoration: "underline" }}>Privacy Policy</Link> and{" "}
+          <Link href="/terms" style={{ color: "var(--accent)", textDecoration: "underline" }}>Terms of Use</Link>.
+        </p>
+
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
+          <Link href="/tools" className="button dark">
+            Explore All Tools <ArrowUpRight size={15} />
           </Link>
-          .
-        </p>
-      </section>
-
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">About the Developer</h2>
-        <p>
-          Appliory was founded and built by{" "}
-          <strong>Ammar Hassan Malik</strong>, a software developer based in
-          Pakistan. The platform launched in 2024 and has since expanded to
-          cover document checking, PDF utilities, and guided preparation
-          checklists for common application scenarios.
-        </p>
-        <p>
-          The goal is to build tools that are genuinely useful, clearly
-          documented about their limitations, and respectful of user privacy.
-        </p>
-      </section>
-
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold mb-2">Get in Touch</h2>
-        <p>
-          Questions, bug reports, or feature requests are welcome. See the{" "}
-          <Link href="/contact" className="underline text-teal-700">
-            Contact page
-          </Link>{" "}
-          for details.
-        </p>
-        <ul className="list-none space-y-1 not-prose">
-          <li>
-            Email:{" "}
-            <a
-              href="mailto:fitduo07@gmail.com"
-              className="text-teal-700 underline"
-            >
-              fitduo07@gmail.com
-            </a>
-          </li>
-          <li>
-            Phone:{" "}
-            <a href="tel:+923215772078" className="text-teal-700 underline">
-              +92 321 5772078
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <section>
-        <p className="text-sm text-slate-500">
-          Last updated: November 2026 ·{" "}
-          <Link href="/privacy" className="underline">
-            Privacy Policy
-          </Link>{" "}
-          ·{" "}
-          <Link href="/terms" className="underline">
-            Terms of Use
+          <Link href="/how-it-works" className="button">
+            How It Works
           </Link>
-        </p>
-      </section>
+        </div>
+      </article>
     </main>
   );
 }

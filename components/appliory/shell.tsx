@@ -50,17 +50,24 @@ export function Header() {
           </Link>
           <Link
             onClick={() => setOpen(false)}
-            className={p === "/tools/compress-image-to-20kb" ? "active" : ""}
-            href="/tools/compress-image-to-20kb"
+            className={p.startsWith("/tools") ? "active" : ""}
+            href="/tools"
           >
-            Compress to 20KB
+            Tools
           </Link>
           <Link
             onClick={() => setOpen(false)}
-            className={p === "/guides/scholarship-document-checklist" ? "active" : ""}
-            href="/guides/scholarship-document-checklist"
+            className={p.startsWith("/guides") ? "active" : ""}
+            href="/guides"
           >
-            Scholarship Guide
+            Guides
+          </Link>
+          <Link
+            onClick={() => setOpen(false)}
+            className={p.startsWith("/blog") ? "active" : ""}
+            href="/blog"
+          >
+            Blog
           </Link>
           <Link
             onClick={() => setOpen(false)}
@@ -69,8 +76,12 @@ export function Header() {
           >
             Checklists <ChevronDown size={13} />
           </Link>
-          <Link onClick={() => setOpen(false)} href="/tools">
-            All tools
+          <Link
+            onClick={() => setOpen(false)}
+            className={p === "/about" ? "active" : ""}
+            href="/about"
+          >
+            About
           </Link>
         </nav>
         <div className="header-actions">

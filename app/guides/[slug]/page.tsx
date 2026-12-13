@@ -35,7 +35,7 @@ export default async function Page({
   const { slug } = await params;
   const g = guides.find((g) => g.slug === slug);
   if (!g) notFound();
-  const guideFaqs = (g as { faqs?: [string, string][] }).faqs;
+  const guideFaqs = (g as unknown as { faqs?: [string, string][] }).faqs;
   return (
     <>
       <StructuredData

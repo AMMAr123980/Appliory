@@ -88,6 +88,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <span className="blog-meta">
             <Clock size={13} /> {post.readTime}
           </span>
+          <span className="blog-meta">
+            By{" "}
+            <Link href="/about" style={{ textDecoration: "underline" }}>
+              Ammar Hassan Malik
+            </Link>{" "}
+            · Updated {post.date}
+          </span>
         </div>
         <h1>{post.title}</h1>
         <p className="blog-post-intro">{post.intro}</p>
