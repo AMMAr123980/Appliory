@@ -75,6 +75,7 @@ export default function VideoCompressor() {
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const probeRef = useRef<HTMLVideoElement | null>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
@@ -154,29 +155,47 @@ export default function VideoCompressor() {
 
     const url = URL.createObjectURL(f);
     const probe = document.createElement("video");
-    probe.preload = "metadata";
+    probeRef.current = probe;
+    probe.preload = "auto";
     probe.muted = true;
     probe.playsInline = true;
-    probe.onloadedmetadata = () => {
-      if (!probe.videoWidth || !probe.videoHeight || !Number.isFinite(probe.duration)) {
-        URL.revokeObjectURL(url);
-        setError("Could not read video metadata. Try another MP4 or WebM file.");
-        return;
-      }
+
+    let settled = false;
+    const acceptMeta = () => {
+      if (settled) return;
+      if (!probe.videoWidth || !probe.videoHeight) return;
+      settled = true;
+      probeRef.current = null;
       if (sourceUrl) URL.revokeObjectURL(sourceUrl);
       setFile(f);
       setSourceUrl(url);
       setMeta({
         width: probe.videoWidth,
         height: probe.videoHeight,
-        duration: probe.duration,
+        duration: Number.isFinite(probe.duration) ? probe.duration : 0,
       });
     };
+
+    probe.onloadedmetadata = acceptMeta;
+    probe.onloadeddata = acceptMeta;
     probe.onerror = () => {
+      if (settled) return;
+      settled = true;
+      probeRef.current = null;
       URL.revokeObjectURL(url);
-      setError("This video codec could not be decoded by your browser.");
+      const code = probe.error?.code;
+      if (code === 4) {
+        setError(
+          `Your browser cannot decode "${f.name}" (commonly happens with iPhone H.265/HEVC, ProRes, or MKV codecs). Please use an H.264 MP4 or WebM video, or try another browser.`,
+        );
+      } else {
+        setError(
+          `Could not decode "${f.name}". Try an H.264 MP4 or WebM video file.`,
+        );
+      }
     };
     probe.src = url;
+    probe.load();
   }
 
   async function compressVideo() {
@@ -197,7 +216,6 @@ export default function VideoCompressor() {
     const video = document.createElement("video");
     video.src = sourceUrl;
     video.playsInline = true;
-    video.crossOrigin = "anonymous";
 
     try {
       await new Promise<void>((resolve, reject) => {
