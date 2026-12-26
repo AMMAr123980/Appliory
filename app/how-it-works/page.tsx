@@ -6,8 +6,8 @@ import { StructuredData } from "@/components/appliory/structured-data";
 
 export const metadata: Metadata = {
   ...pageMetadata(
-    "How Appliory Works – Private, Browser-Based File Tools",
-    "Appliory processes all files locally in your browser using JavaScript. No document contents are uploaded. Learn how image compression, PDF tools, and file checking work.",
+    "How Appliory Works – Private Browser File Tools",
+    "Appliory processes images, videos, and PDFs locally in your browser using JavaScript and WebAssembly. Zero document contents are uploaded.",
     "/how-it-works",
   ),
   alternates: { canonical: "https://www.appliory.tech/how-it-works" },

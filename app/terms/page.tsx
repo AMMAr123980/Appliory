@@ -5,8 +5,8 @@ import { StructuredData } from "@/components/appliory/structured-data";
 
 export const metadata: Metadata = {
   ...pageMetadata(
-    "Terms of Use – Appliory",
-    "Appliory Terms of Use: rules and disclaimers for using our free document and image tools. Files are processed in your browser. No guarantees on output quality.",
+    "Terms of Use & Disclaimers — Free Tools",
+    "Appliory Terms of Use: rules and disclaimers for using our free document, video and image tools. Files are processed locally in your browser.",
     "/terms",
   ),
   alternates: { canonical: "https://www.appliory.tech/terms" },

@@ -5,9 +5,9 @@ import { StructuredData } from "@/components/appliory/structured-data";
 import { absolute } from "@/lib/seo";
 
 export const metadata = {
-  title: "Blog — Document & Image Tips for Job and Scholarship Applicants",
+  title: "Appliory Blog — Document, PDF & Image Guides",
   description:
-    "Free guides on compressing images for PPSC FPSC, converting PDFs to Excel, making passport photos, and preparing documents for online job and scholarship portals.",
+    "Free guides on compressing images for PPSC/FPSC, compressing videos, converting PDFs to Excel, making passport photos, and preparing application files.",
   alternates: { canonical: "/blog" },
 };
 

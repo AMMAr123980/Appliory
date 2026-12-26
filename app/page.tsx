@@ -26,8 +26,8 @@ import { StructuredData } from "@/components/appliory/structured-data";
 
 export const metadata: Metadata = {
   ...pageMetadata(
-    "Appliory — Free Online Tools for Job & Application Documents",
-    "Appliory provides free, private online tools to prepare application documents: compress photos to 20KB or 50KB, passport photos, check file sizes, and convert PDF tables to Excel. No uploads required.",
+    "Appliory — Free Document, Image, PDF & Video Tools",
+    "Compress photos to 20KB/50KB, compress videos up to 1GB, make passport photos, check file sizes & convert PDF to Excel privately in your browser.",
     "/",
     [
       "appliory",
@@ -37,6 +37,7 @@ export const metadata: Metadata = {
       "check file size online",
       "compress photo to 20kb",
       "compress photo to 50kb",
+      "video compressor online free",
       "image compressor to kb",
       "image resizer to pixels",
       "passport photo maker",
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     ],
   ),
   title: {
-    absolute: "Appliory — Free Online Tools for Job, Scholarship & Application Documents",
+    absolute: "Appliory — Free Document, Image, PDF & Video Tools",
   },
 };
 

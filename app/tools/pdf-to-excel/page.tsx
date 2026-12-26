@@ -9,7 +9,7 @@ import { ArrowUpRight } from "lucide-react";
 
 export const metadata = pageMetadata(
   "Free PDF to Excel Converter Online",
-  "Convert PDF tables into editable Excel (.xlsx) and CSV spreadsheets locally in your browser. Clean payroll reports, fill down IDs, remove repeated headers with 100% privacy.",
+  "Convert PDF tables to editable Excel (.xlsx) or CSV locally in your browser. Clean payroll reports, preserve leading zeros, with zero file uploads.",
   "/tools/pdf-to-excel",
   [
     "pdf to excel converter",

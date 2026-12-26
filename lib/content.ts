@@ -136,7 +136,7 @@ export const guides = [
   {
     slug: "university-application-documents",
     title: "How to prepare documents for a university application",
-    metaTitle: "University Application Document Checklist — Admissions Guide | Appliory",
+    metaTitle: "University Application Document Checklist",
     metaDescription:
       "Complete document checklist for university admissions: verify academic transcripts, motivation letters, translations, passport photos, and file upload limits.",
     category: "ADMISSIONS",

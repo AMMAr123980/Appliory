@@ -139,18 +139,24 @@ export function Footer() {
           <Link href="/tools/passport-photo-maker">Passport Photo Maker</Link>
         </div>
         <div>
-          <b>Guides & Checklists</b>
+          <b>Guides &amp; Checklists</b>
           <Link href="/guides/scholarship-document-checklist">Scholarship Checklist (2026)</Link>
           <Link href="/blog/how-to-compress-image-to-20kb-for-ppsc-fpsc">PPSC 20KB Photo Guide</Link>
           <Link href="/blog/how-to-make-passport-photo-online-free">Passport Photo Maker Guide</Link>
           <Link href="/blog/how-to-convert-pdf-to-excel">PDF to Excel Guide</Link>
+          <Link href="/blog/how-to-compress-video-online-free">Video Compression Guide</Link>
+          <Link href="/guides/check-image-dimensions-file-size">Image Dimensions Guide</Link>
+          <Link href="/guides/find-duplicate-application-files">Duplicate File Guide</Link>
           <Link href="/checklists">Starter Checklists</Link>
           <Link href="/tools">All Tools Directory</Link>
         </div>
         <div>
           <b>Appliory</b>
           <Link href="/about">About Us</Link>
-          <Link href="/contact">Help & Support</Link>
+          <Link href="/how-it-works">How It Works</Link>
+          <Link href="/compare">Compare Tools</Link>
+          <Link href="/faq">FAQ</Link>
+          <Link href="/contact">Help &amp; Support</Link>
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/terms">Terms of Use</Link>
         </div>

@@ -11,8 +11,8 @@ import { templates } from "@/lib/model";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
-  "Editable Application Checklists — Scholarships, Universities & Jobs",
-  "Download and customize ready-to-use document checklists for university admissions, job portals, and scholarships. Adapt to official requirements with 100% privacy.",
+  "Application Checklists for Jobs & Scholarships",
+  "Customize free document checklists for university admissions, job portals, and scholarships. Adapt to official requirements locally in your browser.",
   "/checklists",
 );
 export default function Page() {

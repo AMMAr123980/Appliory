@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Clock, ChevronLeft } from "lucide-react";
 import { blogPosts } from "@/lib/blog";
 import { StructuredData } from "@/components/appliory/structured-data";
-import { absolute, breadcrumb } from "@/lib/seo";
+import { absolute, breadcrumb, pageMetadata } from "@/lib/seo";
 import { ShareBar } from "@/components/appliory/share-bar";
 
 export const dynamic = "force-static";
@@ -17,16 +17,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = blogPosts.find((p) => p.slug === slug);
   if (!post) return { title: "Not found", robots: { index: false } };
+  const base = pageMetadata(
+    post.metaTitle,
+    post.metaDescription,
+    "/blog/" + slug,
+    post.keywords,
+  );
   return {
-    title: post.metaTitle,
-    description: post.metaDescription,
-    keywords: post.keywords,
-    alternates: { canonical: absolute("/blog/" + slug) },
+    ...base,
     openGraph: {
-      title: `${post.metaTitle} | Appliory`,
-      description: post.metaDescription,
+      ...base.openGraph,
       type: "article",
-      url: absolute("/blog/" + slug),
       publishedTime: post.date,
       authors: ["Ammar Hassan Malik"],
     },
@@ -35,10 +36,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = blogPosts.find((p) => p.slug === slug);
+  const currentIdx = blogPosts.findIndex((p) => p.slug === slug);
+  const post = currentIdx >= 0 ? blogPosts[currentIdx] : undefined;
   if (!post) notFound();
 
-  const related = blogPosts.filter((p) => p.slug !== slug).slice(0, 3);
+  const others = blogPosts.filter((p) => p.slug !== slug);
+  const start = currentIdx % others.length;
+  const related = [
+    others[start % others.length],
+    others[(start + 1) % others.length],
+    others[(start + 2) % others.length],
+  ];
 
   return (
     <>

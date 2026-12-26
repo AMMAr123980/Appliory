@@ -2,8 +2,8 @@ import Link from "next/link";
 import { pageMetadata, breadcrumb } from "@/lib/seo";
 import { StructuredData } from "@/components/appliory/structured-data";
 export const metadata = pageMetadata(
-  "Appliory vs iLovePDF, Smallpdf & PDF24 — which tool fits?",
-  "Compare application document checks with PDF editing tools. Understand Appliory's local checks, supported image tools and limitations before choosing.",
+  "Appliory vs iLovePDF & Smallpdf — Tool Comparison",
+  "Compare application document checks with PDF editing suites. Understand Appliory's local checks, image/video tools and limits before choosing.",
   "/compare",
   [
     "appliory vs ilovepdf",

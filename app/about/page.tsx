@@ -7,7 +7,7 @@ import { StructuredData } from "@/components/appliory/structured-data";
 export const metadata: Metadata = {
   ...pageMetadata(
     "About Appliory – Private Document & Image Tools",
-    "Appliory is a free, privacy-first platform for image compression, PDF conversion, file size checking, and application document preparation. Files are processed locally in your browser.",
+    "Appliory is a free, privacy-first platform for image compression, video compression, PDF conversion, and application document checking in your browser.",
     "/about",
   ),
   alternates: { canonical: "https://www.appliory.tech/about" },

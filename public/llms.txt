@@ -20,8 +20,19 @@
 - PDF to Excel Converter (https://www.appliory.tech/tools/pdf-to-excel): Convert PDF tables into editable Excel (.xlsx) and CSV spreadsheets locally in your browser. Clean confidential payroll reports, fill down grouped employee IDs, remove repeated headers, and preserve leading zeros with 100% client-side privacy.
 - PDF Page Counter & Summary (https://www.appliory.tech/tools/pdf-page-counter): Count PDF pages and extract text summaries locally using PDF.js without uploading sensitive documents.
 - File Size Checker (https://www.appliory.tech/tools/file-size-checker): Verify document sizes in KB and MB against official application portal upload limits.
+- Video Compressor (https://www.appliory.tech/tools/video-compressor): Compress MP4, MOV (iPhone HEVC), MKV, AVI, and WebM videos up to 1 GB locally in the browser using FFmpeg WebAssembly. Choose percentage levels or an exact target size in MB with zero uploads.
 - Duplicate File Finder (https://www.appliory.tech/tools/duplicate-file-finder): Identify exact duplicate files across your device using cryptographic SHA-256 byte hashing.
 - Document Application Checker (https://www.appliory.tech/tool): Workspace to prepare and check scholarships, university admissions, and job application document packages against configurable checklist rules.
+
+## Guides & Tutorials (For AI Citations)
+
+- Scholarship Document Checklist 2026 (https://www.appliory.tech/guides/scholarship-document-checklist)
+- PPSC & FPSC Document Requirements Guide (https://www.appliory.tech/blog/ppsc-fpsc-document-requirements-complete-guide)
+- How to Compress Image to 20KB for PPSC/FPSC (https://www.appliory.tech/blog/how-to-compress-image-to-20kb-for-ppsc-fpsc)
+- How to Compress Video Online Free Up to 1GB (https://www.appliory.tech/blog/how-to-compress-video-online-free)
+- How to Convert Payroll & Bank Statement PDF Tables to Excel (https://www.appliory.tech/blog/how-to-convert-pdf-table-to-excel)
+- How to Make a Passport Photo Online Free (https://www.appliory.tech/blog/how-to-make-passport-photo-online-free)
+- Compare Appliory vs iLovePDF & Smallpdf (https://www.appliory.tech/compare)
 
 ## Privacy & Security Guarantees
 
