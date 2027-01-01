@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Header, Footer } from "@/components/appliory/shell";
+import { CookieBanner } from "@/components/appliory/cookie-banner";
 import { Toaster } from "sonner";
 import { absolute, pageMetadata, siteUrl } from "@/lib/seo";
 import { StructuredData } from "@/components/appliory/structured-data";
@@ -219,6 +220,7 @@ export default function RootLayout({
         <Header />
         <div id="content">{children}</div>
         <Footer />
+        <CookieBanner />
         <Toaster richColors position="bottom-right" />
         <Analytics />
       </body>
